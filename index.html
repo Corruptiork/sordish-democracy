@@ -1,36 +1,278 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>My Game</title>
-  <style>
-    body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; }
-    canvas { background: #222; }
-  </style>
-</head>
-<body>
-  <canvas id="game" width="640" height="360"></canvas>
-  <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-    const player = { x: 300, y: 160, size: 40, speed: 4 };
-    const keys = {};
-    window.addEventListener("keydown", e => keys[e.key] = true);
-    window.addEventListener("keyup", e => keys[e.key] = false);
+<!-- Based on base game: out/html/index.html (page shell, overlays, #page / #mid_panel / header / #content) -->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sordish Democracy</title>
+    <link rel="stylesheet" type="text/css" href="css/game.css">
+    <script src="js/state.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/saves.js"></script>
+    <script src="js/intro.js"></script>
+    <script src="js/opening.js"></script>
+  </head>
+  <!-- Dark mode is the default; settings.js removes the class if the player picked light mode. -->
+  <body class="dark-mode">
+    <!-- Based on base game: .background #bg1 -->
+    <div class="background" id="bg1"></div>
 
-    function update() {
-      if (keys["ArrowLeft"]) player.x -= player.speed;
-      if (keys["ArrowRight"]) player.x += player.speed;
-      if (keys["ArrowUp"]) player.y -= player.speed;
-      if (keys["ArrowDown"]) player.y += player.speed;
-    }
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#4af";
-      ctx.fillRect(player.x, player.y, player.size, player.size);
-    }
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
-    loop();
-  </script>
-</body>
+    <!-- Opening sequence (js/opening.js): always black, covers everything until the Intro UI is revealed -->
+    <div id="opening">
+      <!-- Stage 2: warning (copied from Suzerain's warning screen) -->
+      <div id="opening-warning" class="opening-stage">
+        <h2>Warning</h2>
+        <p>"Suzerain" is a work of fiction and any resemblance to actual persons, living or dead, or actual events is purely coincidental. While the game may illustrate various perspectives on political subjects, these depictions are purely for artistic exploration and do not indicate an endorsement or promotion of these viewpoints by the creators.</p>
+        <p>This game employs mature themes including instances of violence, death and suicide as part of its narrative.</p>
+        <p>PLACEHOLDER TEXT</p>
+      </div>
+      <!-- Stage 3: Sordland logo -->
+      <img id="opening-logo" class="opening-stage" src="assets/img/sordland_logo.webp" alt="Coat of arms of Sordland">
+      <!-- Stage 4: click to begin (based on Germany to Save) -->
+      <div id="start-prompt" class="opening-stage">Click anywhere to begin</div>
+      <!-- Stage 6: loading screen -->
+      <div id="opening-loading" class="opening-stage">Loading...</div>
+    </div>
+
+    <!-- Options overlay. Based on base game: #options (Language, Mods, Font size and the music player left out on purpose) -->
+    <div id="options" class="overlay options" style="display: none;">
+        <div class="overlay_top">
+            <h3 id="settings_text">Options</h3>
+            <table>
+                <tr>
+                    <td id="backgrounds_text">Background:</td>
+                    <td><label class="label_on" for="backgrounds_yes">On</label></td>
+                    <td><input type="radio" id="backgrounds_yes" name="backgrounds" value="1" onclick="window.enableBg();"></td>
+                    <td><label class="label_off" for="backgrounds_no">Off</label></td>
+                    <td><input type="radio" id="backgrounds_no" name="backgrounds" value="0" onclick="window.disableBg();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td id="event_images_text">Event images:</td>
+                    <td><label class="label_on" for="images_yes">On</label></td>
+                    <td><input type="radio" id="images_yes" name="images" value="1" onclick="window.enableImages();"></td>
+                    <td><label class="label_off" for="images_no">Off</label></td>
+                    <td><input type="radio" id="images_no" name="images" value="0" onclick="window.disableImages();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td id="animations_text">Animations:</td>
+                    <td><label class="label_on" for="animate_yes">On</label></td>
+                    <td><input type="radio" id="animate_yes" name="animate" value="1" onclick="window.enableAnimate();"></td>
+                    <td><label class="label_off" for="animate_no">Off</label></td>
+                    <td><input type="radio" id="animate_no" name="animate" value="0" onclick="window.disableAnimate();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td id="music_text">Music:</td>
+                    <td><label class="label_on" for="audio_yes">On</label></td>
+                    <td><input type="radio" id="audio_yes" name="audio" value="1" onclick="window.enableAudio();"></td>
+                    <td><label class="label_off" for="audio_no">Off</label></td>
+                    <td><input type="radio" id="audio_no" name="audio" value="0" onclick="window.disableAudio();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td><label for="volume" id="volume_label">Music volume:</label></td>
+                    <td colspan="3"><input type="range" min="0" max="100" value="100" id="volume" name="volume" oninput="window.setVolume(this.value);"></td>
+                    <td><span id="volume_value" class="slider_value">100%</span></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td id="sfx_text">Sound effects:</td>
+                    <td><label class="label_on" for="sfx_yes">On</label></td>
+                    <td><input type="radio" id="sfx_yes" name="sfx" value="1" onclick="window.enableSfx();"></td>
+                    <td><label class="label_off" for="sfx_no">Off</label></td>
+                    <td><input type="radio" id="sfx_no" name="sfx" value="0" onclick="window.disableSfx();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td><label for="sfx_volume" id="sfx_volume_label">Effects volume:</label></td>
+                    <td colspan="3"><input type="range" min="0" max="100" value="100" id="sfx_volume" name="sfx_volume" oninput="window.setSfxVolume(this.value);"></td>
+                    <td><span id="sfx_volume_value" class="slider_value">100%</span></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td id="colour_scheme_text">Colour scheme:</td>
+                    <td><label id="light_mode_label" for="light_mode">Light mode</label></td>
+                    <td><input type="radio" id="light_mode" name="ld_mode" value="1" onclick="window.enableLightMode();"></td>
+                    <td><label id="dark_mode_label" for="dark_mode">Dark mode</label></td>
+                    <td><input type="radio" id="dark_mode" name="ld_mode" value="0" onclick="window.enableDarkMode();"></td>
+                </tr>
+                <tr><td colspan="5"><hr></td></tr>
+                <tr>
+                    <td colspan="5" class="close_row">
+                        <button onclick="window.hideOptions();" class="close_button">Close</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Save/Load overlay. Based on base game: #save -->
+    <div id="save" class="overlay saves" style="display: none;">
+        <table id="saves_table" class="overlay_top">
+            <tr>
+                <td>Auto-0</td>
+                <td>
+                    <button class="b save_button" id="save_button_a0">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_a0">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_a0"></td>
+                <td>
+                    <button class="b export_button" id="export_button_a0">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>Auto-1</td>
+                <td>
+                    <button class="b save_button" id="save_button_a1">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_a1">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_a1"></td>
+                <td>
+                    <button class="b export_button" id="export_button_a1">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>
+                    <button class="b save_button" id="save_button_0">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_0">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_0"></td>
+                <td>
+                    <button class="b export_button" id="export_button_0">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>
+                    <button class="b save_button" id="save_button_1">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_1">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_1"></td>
+                <td>
+                    <button class="b export_button" id="export_button_1">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>
+                    <button class="b save_button" id="save_button_2">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_2">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_2"></td>
+                <td>
+                    <button class="b export_button" id="export_button_2">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>
+                    <button class="b save_button" id="save_button_3">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_3">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_3"></td>
+                <td>
+                    <button class="b export_button" id="export_button_3">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>
+                    <button class="b save_button" id="save_button_4">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_4">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_4"></td>
+                <td>
+                    <button class="b export_button" id="export_button_4">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>
+                    <button class="b save_button" id="save_button_5">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_5">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_5"></td>
+                <td>
+                    <button class="b export_button" id="export_button_5">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>
+                    <button class="b save_button" id="save_button_6">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_6">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_6"></td>
+                <td>
+                    <button class="b export_button" id="export_button_6">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>
+                    <button class="b save_button" id="save_button_7">Save</button>
+                </td>
+                <td>
+                    <button class="b delete_button" id="delete_button_7">Delete</button>
+                </td>
+                <td class="save_info" id="save_info_7"></td>
+                <td>
+                    <button class="b export_button" id="export_button_7">Export</button>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="5">
+                    <label for="import_save" id="import_save_label">Import save file:</label> <input type="file" id="import_save" onchange="window.importSave('import_save');">
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <button onclick="window.hideSaveSlots();" class="close_button">Close</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="page">
+      <div id="mid_panel">
+        <!-- Intro UI layout (based on Germany to Save) -->
+        <header>
+          <!-- Top bar. Based on base game: #header-links -->
+          <div id="header-links">
+            <a id="save-link" onclick="window.showSaveSlots(); return false;" href="#">Save/Load</a>
+            <a id="options-link" onclick="window.showOptions(); return false;" href="#">Options</a>
+            <a id="achievements-link" onclick="window.goToPage('achievements'); return false;" href="#">Achievements</a>
+          </div>
+          <h1 id="game-title">Sordish Democracy</h1>
+          <!-- Banner image goes here later. -->
+          <div id="intro-banner" hidden></div>
+        </header>
+        <!-- Centre menu box and pages are drawn here by js/intro.js -->
+        <div id="content">
+        </div>
+      </div>
+    </div>
+  </body>
 </html>

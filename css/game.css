@@ -1,0 +1,426 @@
+/*
+ * Sordish Democracy stylesheet.
+ * Based on base game: out/html/game.css (CSS variables for light/dark mode,
+ * page layout, .background, .overlay, ul.choices).
+ */
+
+/* Light mode: the base game's light values. */
+body {
+  --bg-colour: #f3f3e3;
+  --content-bg-colour: rgba(243, 243, 243, 0.92);
+  --panel-hover-colour: rgba(0, 0, 0, 0.05);
+  --border-colour: #876;
+  --text-colour: #431;
+  --muted-text-colour: #765;
+  --heading-colour: #431;
+  --dim-label-colour: #998;
+  --link-colour: #900;
+  --accent-colour: #900;
+  --overlay-bg-colour: #f3f3f3;
+  font-family: "Minion Pro", Georgia, serif;
+  background-color: var(--bg-colour);
+  color: var(--text-colour);
+  margin: 0;
+  padding: 0;
+  line-height: 155%;
+}
+
+/* Dark mode (the default): colours of Suzerain's text screens. */
+body.dark-mode {
+  --bg-colour: #000000;
+  --content-bg-colour: rgba(29, 32, 33, 0.92);   /* #1d2021 */
+  --panel-hover-colour: #2a2f30;
+  --border-colour: #3a3f40;
+  --text-colour: #c3c0a4;
+  --muted-text-colour: #9e9980;
+  --heading-colour: #ddd3ab;                     /* parchment */
+  --dim-label-colour: #7f7863;
+  --link-colour: #62b78a;                        /* Suzerain's green choices */
+  --accent-colour: #5a2a30;                      /* dark maroon */
+  --overlay-bg-colour: #1d2021;
+}
+
+a {
+  color: var(--link-colour);
+  text-decoration: none;
+}
+
+/* Based on base game: .background */
+.background {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -99;
+  background-color: var(--bg-colour);
+  background-image: url("../assets/img/background.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  overflow: hidden;
+}
+/* Background setting Off: plain background colour. */
+body.no-background .background {
+  background-image: none;
+}
+
+/*
+ * Opening sequence (js/opening.js). Always black and dark, whatever the
+ * colour scheme, so these colours are fixed rather than theme variables.
+ */
+#opening {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  background-color: #000000;
+  overflow: hidden;
+  user-select: none;
+}
+.opening-stage {
+  display: none;
+  position: absolute;
+  opacity: 0;
+}
+/* Centred horizontally and vertically */
+#opening-warning,
+#opening-logo,
+#start-prompt {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+/* Stage 2: copied from Suzerain's warning screen */
+#opening-warning {
+  width: 55vw;
+  max-width: 900px;
+  text-align: center;
+  color: #acaaaa;
+  line-height: 1.7;
+}
+#opening-warning h2 {
+  margin: 0 0 0.8em 0;
+  font-size: 1.4em;
+  font-weight: normal;
+  color: #eedda1;
+}
+#opening-warning p {
+  margin: 0 0 1.2em 0;
+}
+/* Stage 3: Sordland logo */
+#opening-logo {
+  width: clamp(140px, 14vw, 260px);
+  max-width: none;
+  filter: blur(0) brightness(1);
+}
+/* Stage 4: the logo blurs and darkens a little */
+#opening-logo.blurred {
+  filter: blur(10px) brightness(0.7);
+}
+/* Stage 4: "Click anywhere to begin" (Germany to Save style box) */
+#start-prompt {
+  padding: 0.5em 1.3em;
+  white-space: nowrap;
+  background-color: rgba(29, 32, 33, 0.92);
+  border: 1px solid #3a3f40;
+  color: #ddd3ab;
+  font-size: 2em;
+  letter-spacing: 0.05em;
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+/* Stage 6: loading screen */
+#opening-loading {
+  right: 2.5%;
+  bottom: 2.5%;
+  color: #ddd3ab;
+  font-size: 1.8em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+@keyframes loading-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* Page layout. Based on base game: #page, #mid_panel, header, #content */
+#page {
+  margin: 0 auto;
+  position: relative;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+#page.revealed {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease, visibility 0s;
+}
+#mid_panel {
+  margin: 0 auto;
+  padding: 0 0.4em;
+}
+header, #content {
+  color: var(--text-colour);
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+/* ---- Intro UI layout (based on Germany to Save) ---- */
+header {
+  padding-top: 0.6em;
+  text-align: center;
+}
+/* Top bar. Based on base game: #header-links */
+#header-links {
+  display: block;
+  text-align: left;
+  padding: 0.2em 1em;
+  background-color: var(--content-bg-colour);
+  border: 1px solid var(--border-colour);
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.2);
+}
+#header-links a {
+  padding-right: 1em;
+}
+#header-links a:hover {
+  text-decoration: underline;
+}
+/* Title: uppercase, bold serif, wide letter spacing (GtS / Suzerain chapter screens) */
+#game-title {
+  margin: 0.8em 0 0.6em 0;
+  font-size: 2.1em;
+  line-height: 1.2;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--heading-colour);
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 2px 2px 4px rgba(0, 0, 0, 0.9);
+}
+body:not(.dark-mode) #game-title {
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 2px 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+/* Centre menu box and pages. Based on base game: #content */
+#content {
+  position: relative;
+  margin-bottom: 2em;
+  background-color: var(--content-bg-colour);
+  border: 1px solid var(--border-colour);
+  font-size: 1.1em;
+  padding: 1em 1.5em 1.5em 1.5em;
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.2);
+}
+#content.menu-box {
+  padding: 0;
+}
+/* Based on base game: #content h1 */
+#content h1 {
+  margin: 0.5em 0 1em 0;
+  font-size: 1.35em;
+  font-weight: normal;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--heading-colour);
+}
+/* Based on base game: p */
+#content p {
+  margin: 0 0 1em 0;
+  text-indent: 1em;
+}
+#content p.achievement-count {
+  text-indent: 0;
+  text-align: center;
+  color: var(--muted-text-colour);
+}
+
+/* Based on base game: ul.choices */
+ul.choices {
+  border: 1px solid var(--border-colour);
+  padding: 0;
+  margin: 0.25em 0 0 0;
+  list-style-type: none;
+  clear: left;
+}
+ul.choices li {
+  border-bottom: 1px solid var(--border-colour);
+  padding: 0.5em;
+  text-align: center;
+}
+ul.choices li:hover {
+  background-color: var(--panel-hover-colour);
+  cursor: pointer;
+}
+ul.choices li:last-child {
+  border-bottom: none;
+}
+ul.choices a {
+  text-decoration: none;
+}
+/* The menu box's own frame is the list's frame. */
+#content.menu-box ul.choices {
+  margin: 0;
+  border: none;
+}
+
+/* ---- Achievements (Germany to Save format) ---- */
+.achievement-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+  margin-bottom: 1em;
+}
+.achievement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding: 0.5em;
+  border: 1px solid var(--border-colour);
+  background-color: var(--panel-hover-colour);
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+.achievement-card.not-earned {
+  opacity: 0.45;
+}
+.achievement-image {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  background-color: #808080;   /* plain grey square until real images exist */
+}
+.achievement-description {
+  color: var(--muted-text-colour);
+}
+
+/* ---- Overlays. Based on base game: .overlay / .overlay_top ---- */
+.overlay {
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  overflow: auto;
+}
+.overlay_top {
+  position: relative;
+  max-width: 540px;
+  margin: 100px auto;
+  padding: 0.5em 1em;
+  background-color: var(--overlay-bg-colour);
+  border: 1px solid var(--border-colour);
+  color: var(--text-colour);
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.4);
+}
+.options h3 {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: normal;
+  color: var(--heading-colour);
+}
+/* Based on base game: table */
+.overlay table {
+  border-spacing: 0.5em;
+}
+.options table {
+  margin: 0 auto;
+}
+.options hr {
+  border: none;
+  border-top: 1px solid var(--border-colour);
+  margin: 0;
+}
+.options input[type="range"] {
+  width: 100%;
+  vertical-align: middle;
+  accent-color: var(--link-colour);
+}
+.options input[type="radio"] {
+  accent-color: var(--link-colour);
+}
+.slider_value {
+  display: inline-block;
+  min-width: 3em;
+  text-align: right;
+}
+.close_row {
+  text-align: center;
+}
+/* Based on base game: .save_info */
+.save_info {
+  min-width: 10em;
+  font-size: 0.9em;
+}
+.overlay button {
+  font-family: inherit;
+  font-size: 0.95em;
+  padding: 0.2em 0.7em;
+  color: var(--heading-colour);
+  background-color: var(--panel-hover-colour);
+  border: 1px solid var(--border-colour);
+  cursor: pointer;
+}
+.overlay button:hover:not(:disabled) {
+  background-color: var(--accent-colour);
+  color: #ffffff;
+}
+.overlay button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.overlay .close_button {
+  background-color: var(--accent-colour);
+  color: #ffffff;
+}
+
+/* Animations setting Off: no fades or blur transition. */
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  transition: none !important;
+}
+
+/* Mobile. Based on base game: @media screen and (max-width: 560px) */
+@media screen and (max-width: 560px) {
+  #opening-warning {
+    width: 90vw;
+  }
+  #start-prompt {
+    font-size: 1.3em;
+  }
+  #opening-loading {
+    font-size: 1.3em;
+  }
+  #content {
+    font-size: 1em;
+    line-height: 160%;
+    padding: 1em 1em 1.5em 1em;
+  }
+  #game-title {
+    font-size: 1.5em;
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+  .overlay_top {
+    margin: 1em auto;
+  }
+  .overlay table {
+    border-spacing: 0.25em;
+    font-size: 0.9em;
+  }
+  .achievement-image {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
