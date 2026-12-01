@@ -9,14 +9,19 @@
     disable_bg: false,
     show_portraits: true,   // "Event images"
     animate: true,
+    skip_intro: false,      // "Skip intro": cuts the logo and loading screen (next page load)
     disable_audio: false,   // "Music"
     volume: 100,            // Music volume, 0–100
-    disable_sfx: false,     // "Sound effects" (saved only for now)
-    sfx_volume: 100,        // Effects volume, 0–100 (saved only for now)
+    disable_sfx: false,     // "Sound effects" (the Denis Stahler video)
+    sfx_volume: 100,        // Effects volume, 0–100
     dark_mode: true         // Dark mode is the default
   };
 
   window.settings = {};
+
+  // The opening sequence always animates, so the Animations setting only
+  // applies once it has finished (js/opening.js sets this to true).
+  window.openingFinished = false;
 
   window.loadSettings = function() {
     var saved = {};
@@ -41,9 +46,14 @@
   // Applies the settings that change how the page looks.
   // Based on base game: out/html/game.js → window.onload
   window.applySettings = function() {
-    document.body.classList.toggle('dark-mode', window.settings.dark_mode);
+    // The prologue is always dark, whatever the Colour scheme (js/prologue.js).
+    var inPrologue = document.body.classList.contains('in-prologue');
+    document.body.classList.toggle('dark-mode', window.settings.dark_mode || inPrologue);
     document.body.classList.toggle('no-background', window.settings.disable_bg);
-    document.body.classList.toggle('no-animations', !window.settings.animate);
+    document.body.classList.toggle('no-event-images', !window.settings.show_portraits);
+    document.body.classList.toggle('no-animations', window.openingFinished && !window.settings.animate);
+    // Play, pause, show or hide the animated background (js/background.js).
+    if (window.background) window.background.update();
   };
 
   // ---- Options overlay ----
@@ -52,6 +62,7 @@
     var options_element = document.getElementById('options');
     window.populateOptions();
     options_element.style.display = 'block';
+    window.keywords.hide();   // an overlay opens
     if (!options_element.onclick) {
       // Clicking outside the panel closes it.
       options_element.onclick = function(evt) {
@@ -73,6 +84,7 @@
     document.getElementById(s.disable_bg ? 'backgrounds_no' : 'backgrounds_yes').checked = true;
     document.getElementById(s.show_portraits ? 'images_yes' : 'images_no').checked = true;
     document.getElementById(s.animate ? 'animate_yes' : 'animate_no').checked = true;
+    document.getElementById(s.skip_intro ? 'skip_intro_yes' : 'skip_intro_no').checked = true;
     document.getElementById(s.disable_audio ? 'audio_no' : 'audio_yes').checked = true;
     document.getElementById(s.disable_sfx ? 'sfx_no' : 'sfx_yes').checked = true;
     document.getElementById(s.dark_mode ? 'dark_mode' : 'light_mode').checked = true;
@@ -117,6 +129,16 @@
     window.saveSettings();
   };
 
+  // Skip intro (new, not in the base game). Takes effect from the next page load.
+  window.enableSkipIntro = function() {
+    window.settings.skip_intro = true;
+    window.saveSettings();
+  };
+  window.disableSkipIntro = function() {
+    window.settings.skip_intro = false;
+    window.saveSettings();
+  };
+
   // Based on base game: out/html/game.js → enableAudio / disableAudio.
   // Off pauses the music; On carries on from the same point.
   window.enableAudio = function() {
@@ -138,18 +160,25 @@
     window.saveSettings();
   };
 
-  // Sound effects (saved only: there are no sound effects yet)
+  // Sound effects: so far only the Denis Stahler video (js/prologue.js)
+  // uses them, and changes apply to it live.
+  function updateSfx() {
+    if (window.prologue) window.prologue.updateVideoVolume();
+  }
   window.enableSfx = function() {
     window.settings.disable_sfx = false;
+    updateSfx();
     window.saveSettings();
   };
   window.disableSfx = function() {
     window.settings.disable_sfx = true;
+    updateSfx();
     window.saveSettings();
   };
   window.setSfxVolume = function(volume) {
     window.settings.sfx_volume = parseInt(volume, 10);
     document.getElementById('sfx_volume_value').textContent = window.settings.sfx_volume + '%';
+    updateSfx();
     window.saveSettings();
   };
 

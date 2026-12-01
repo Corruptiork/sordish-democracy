@@ -5,10 +5,10 @@
 // goes to another page (like Dendry's "@scene: Label") or runs an action.
 (function() {
   var FADE_OUT_MS = 1200;  // Intro UI fade out after Start Game
-  var leaving = false;     // Start Game has been pressed
+  var leaving = false;     // Start Game has been pressed (the game has started)
+  var fadeTimer = null;
 
-  // When the owner adds the real link, put it here (e.g. 'https://discord.gg/...').
-  var DISCORD_LINK = ''; // PLACEHOLDER
+  var DISCORD_LINK = 'https://discord.gg/7aR7FmXcqh';
 
   // ---- Achievements ----
   // Based on base game: source/scenes/game_over.scene.dry → @achievements.
@@ -69,19 +69,19 @@
 
   // ---- Discord ----
   function renderDiscord(content) {
-    addParagraph(content, 'PLACEHOLDER TEXT');
+    var img = document.createElement('img');
+    img.className = 'discord-image';
+    img.src = 'assets/img/divorce.jpg';
+    img.alt = '';
+    content.appendChild(img);
     var p = document.createElement('p');
-    p.appendChild(document.createTextNode('Discord link: '));
-    if (DISCORD_LINK) {
-      var a = document.createElement('a');
-      a.href = DISCORD_LINK;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = DISCORD_LINK;
-      p.appendChild(a);
-    } else {
-      p.appendChild(document.createTextNode('PLACEHOLDER TEXT'));
-    }
+    p.className = 'discord-link';
+    var a = document.createElement('a');
+    a.href = DISCORD_LINK;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = 'discord.gg/7aR7FmXcqh';
+    p.appendChild(a);
     content.appendChild(p);
   }
 
@@ -114,16 +114,17 @@
     },
 
     library: {
+      textArea: true,   // the Library's paragraphs are areas of text (keywords)
       title: 'The Library',
       paragraphs: ["Here you will find information on the government and politics of the Sordland. Given the obscurity of Sordland's lore, hypotheses have been made when relevant, with sources cited when relevant."],
       choices: LIBRARY_MENU
     },
-    library_government: { title: 'Sordish system of government', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
-    library_timeline: { title: 'Timeline of canon events surrounding Sordland', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
-    library_demographics: { title: 'Demographics', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
-    library_parties: { title: 'Political Parties/Organisations', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
-    library_factions: { title: 'Internal Factions', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
-    library_international: { title: 'International Relations', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_government: { textArea: true, title: 'Sordish system of government', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_timeline: { textArea: true, title: 'Timeline of canon events surrounding Sordland', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_demographics: { textArea: true, title: 'Demographics', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_parties: { textArea: true, title: 'Political Parties/Organisations', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_factions: { textArea: true, title: 'Internal Factions', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
+    library_international: { textArea: true, title: 'International Relations', paragraphs: ['PLACEHOLDER TEXT'], choices: LIBRARY_MENU },
 
     credits: {
       title: 'Credits',
@@ -147,7 +148,7 @@
     },
 
     // Discord page (Germany to Save style)
-    discord: { title: 'Discord', render: renderDiscord, choices: BACK_TO_MENU },
+    discord: { title: 'Divorce leads children to the worst places...', render: renderDiscord, choices: BACK_TO_MENU },
 
     // Achievements page (Germany to Save format)
     achievements: { title: 'Achievements', render: renderAchievements, choices: BACK_TO_MENU }
@@ -160,6 +161,7 @@
       p.className = className;
     }
     parent.appendChild(p);
+    return p;
   }
 
   // Draws a page into #content. The top bar and title stay as they are, and
@@ -169,9 +171,16 @@
       return;
     }
     var page = PAGES[id];
+    window.keywords.hide();   // the page changes
     var content = document.getElementById('content');
     content.innerHTML = '';
-    content.className = (id === 'menu') ? 'menu-box' : 'page-box';
+    // classList, not className, so a fade in progress ('faded-out') is kept.
+    content.classList.toggle('menu-box', id === 'menu');
+    content.classList.toggle('page-box', id !== 'menu');
+    content.classList.toggle('achievements-box', id === 'achievements');
+    // The Sordland map shows only on the main menu, not on the pages.
+    document.getElementById('intro-banner').hidden = (id !== 'menu');
+    document.getElementById('mid_panel').classList.toggle('with-banner', id === 'menu');
 
     if (page.title) {
       var h1 = document.createElement('h1');
@@ -179,7 +188,9 @@
       content.appendChild(h1);
     }
     (page.paragraphs || []).forEach(function(text) {
-      addParagraph(content, text);
+      var p = addParagraph(content, text);
+      // An area of text: keywords appear here by themselves (guide/keywords.md).
+      if (page.textArea) p.classList.add('text-area');
     });
     if (page.render) {
       page.render(content);
@@ -211,37 +222,131 @@
     window.scrollTo(0, 0);
   };
 
+  // ---- Fading the title and menu box ----
+  // The top bar is never faded, so its links stay during the game, as in the base game.
+  var FADING_IDS = ['game-title', 'intro-banner', 'content'];
+
+  function setIntroFaded(faded) {
+    FADING_IDS.forEach(function(id) {
+      document.getElementById(id).classList.toggle('faded-out', faded);
+    });
+  }
+
+  // Runs `fn` once the fade has finished (straight away if Animations is Off).
+  function afterFade(fn) {
+    clearTimeout(fadeTimer);
+    if (window.settings.animate) {
+      fadeTimer = setTimeout(fn, FADE_OUT_MS);
+    } else {
+      fn();
+    }
+  }
+
+  // New Game is greyed out until the game has started.
+  function updateNewGameLink() {
+    var link = document.getElementById('new-game-link');
+    link.classList.toggle('disabled', !leaving);
+    link.setAttribute('aria-disabled', leaving ? 'false' : 'true');
+  }
+
+  function hideAllOverlays() {
+    window.hideOptions();
+    window.hideSaveSlots();
+    window.hideNewGameConfirm();
+  }
+
   // ---- Start Game ----
-  // The only button that stops the Main Theme. After this it never plays again.
+  // The only button that stops the Main Theme (New Game starts it again).
   window.startGame = function() {
     if (leaving) {
       return;
     }
     leaving = true;
-    window.hideOptions();
-    window.hideSaveSlots();
+    updateNewGameLink();
+    hideAllOverlays();
+    // The Main Theme fades out and the prologue music starts at the same
+    // moment, at full volume (the track starts quietly by itself).
     window.music.fadeOutAndStop(1000);
+    window.music.play('prologue');
 
-    var page = document.getElementById('page');
-    page.classList.remove('revealed');
-    var afterFade = function() {
+    setIntroFaded(true);
+    // The screen fades to black with the Intro UI, then the quote and the
+    // prologue screen (js/prologue.js).
+    window.prologue.start();
+    afterFade(function() {
       document.getElementById('content').innerHTML = '';
-      // Prologue UI goes here: waiting for the owner's prompts
-    };
-    if (window.settings.animate) {
-      setTimeout(afterFade, FADE_OUT_MS);
-    } else {
-      afterFade();
+    });
+  };
+
+  // ---- New Game ----
+  // Based on base game: the header's "New Game" link (out/html/index.html →
+  // #header-links), which restarts from the beginning. Save slots, achievements
+  // and settings carry over between games.
+  window.newGame = function() {
+    if (!leaving) {
+      return;  // Greyed out before the game has started.
+    }
+    hideAllOverlays();
+    var confirm_element = document.getElementById('new-game-confirm');
+    confirm_element.style.display = 'block';
+    window.keywords.hide();   // an overlay opens
+    if (!confirm_element.onclick) {
+      // Clicking outside the panel closes it.
+      confirm_element.onclick = function(evt) {
+        if (evt.target === confirm_element) {
+          window.hideNewGameConfirm();
+        }
+      };
+      document.getElementById('new_game_no').onclick = window.hideNewGameConfirm;
+      document.getElementById('new_game_yes').onclick = confirmNewGame;
     }
   };
+
+  window.hideNewGameConfirm = function() {
+    document.getElementById('new-game-confirm').style.display = 'none';
+  };
+
+  // New Game's "Yes". Also run straight away, without the question, by a
+  // prologue choice with newGame: true (js/prologue.js).
+  function confirmNewGame() {
+    hideAllOverlays();
+
+    // Reset the game. Based on base game: root.scene.dry → @start
+    Q = startingState();
+    // Reset anything else here when the game is built
+
+    // Clicking Yes lets the browser play sound, so the Main Theme starts
+    // again from the beginning (following the Music and volume settings),
+    // while the prologue music fades out over about 1000ms (PLACEHOLDER).
+    window.music.restart('main_theme', 1000);
+
+    // Fade the game screen out, then the title and main menu back in.
+    // Never replays the opening sequence.
+    clearTimeout(fadeTimer);
+    var backToMenu = function() {
+      leaving = false;
+      updateNewGameLink();
+      window.goToPage('menu');
+      setIntroFaded(false);
+      window.scrollTo(0, 0);
+    };
+    if (window.prologue.isShowing()) {
+      // The prologue fades out and the Merkopa background comes back.
+      window.prologue.hide(backToMenu);
+    } else {
+      document.getElementById('content').classList.add('faded-out');
+      afterFade(backToMenu);
+    }
+  }
+
+  window.confirmNewGame = confirmNewGame;
 
   // The opening sequence before the Intro UI is in js/opening.js.
 
   // Escape closes whichever overlay is open.
   function onKeyDown(evt) {
     if (evt.key === 'Escape') {
-      window.hideOptions();
-      window.hideSaveSlots();
+      hideAllOverlays();
     }
   }
 

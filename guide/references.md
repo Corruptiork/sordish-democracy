@@ -1,0 +1,60 @@
+# References: where to look
+
+## Base game code map
+
+All paths are inside `Claude Code/Sordish Democracy Assets/References/social_democracy_alternate_history-main/`.
+
+### For the Introduction UI
+
+| Our feature | Base game file(s) | What to take from it |
+|---|---|---|
+| Page shell, header links, overlays | `out/html/index.html`, `out/html/game.css` | Layout, IDs, `.overlay` / `.overlay_top`, light/dark CSS variables, `ul.choices` |
+| Start menu | `source/scenes/root.scene.dry` → `@start_menu_2` | The menu list |
+| Options and settings | `out/html/game.js` | `showOptions`, `populateOptions`, `enable…/disable…`, `setVolume`, `saveSettings` |
+| Library | `source/scenes/library.scene.dry` | Menu plus topic pages |
+| Credits | `source/scenes/credits.scene.dry` | Sub-pages with Back buttons |
+| Achievements | `source/scenes/game_over.scene.dry` → `@achievements` | Storage and listing |
+| Save/Load | `#save` in `index.html`; engine at `github.com/aucchen/dendrynexus` | Slots, Export/Import |
+
+### For the Prologue UI
+
+| Our feature | Base game file(s) | What to take from it |
+|---|---|---|
+| Scene data and choices | `source/scenes/*.scene.dry` (e.g. `root.scene.dry` → `@start`, `@1928_easy`) | A title, the content, options linking to scenes, and `on-arrival` changes to `Q` |
+| Prologue picture (background and event picture in one) | `out/html/game.js` → `show_portraits` (`enableImages` / `disableImages`) and `enableBg` / `disableBg` | Either setting Off hides it |
+| Keywords (Round 8) | `out/html/game.css` → `.tooltip-text`; used in `source/scenes/status.scene.dry` | Only the dotted underline. The base game writes each tooltip by hand; we use one list (`guide/keywords.md`) |
+
+### For later: the game itself (don't build yet)
+
+| Feature | Base game file(s) |
+|---|---|
+| Starting values of `Q` | `source/scenes/root.scene.dry` → `@start` |
+| Scenes, choices and flow | All `.dry` files. Dendry ideas to support: `on-arrival`, `view-if`, `choose-if`, `subtitle`, `go-to`, `set-jump` / `jumpScene`, `max-visits`, `tags: event`, `priority` |
+| Monthly turn loop | `source/scenes/post_event.scene.dry`, `main.scene.dry` |
+| Status sidebar (Main / Politics / Defence / Polls) | `#stats_sidebar` in `index.html`, `source/scenes/status.scene.dry` |
+| Difficulty | `root.scene.dry` → `@start`, `custom_difficulty.scene.dry` |
+| Elections | `guide/elections.md` (follow closely) |
+| Charts | `out/html/d3-parliament.js`, `out/html/d3-linegraph.js` (+ d3 v7) |
+
+## The owner's design notes
+
+`Claude Code/Sordish Democracy Assets/Prompts/design-notes.txt` is a plain-text copy of the PDF next to it. The Introduction UI section is near the end (it starts at "Note: The UI should be based on…"). The prologue pages at the start begin with "Ignore this tab": don't use that story until the owner says so. The one scene Round 5 needs (choosing the leader) is already copied into `guide/prologue-ui.md`. If the owner says the PDF has changed, tell them the text copy needs remaking.
+
+## The reference videos and screenshots (you can't watch videos)
+
+- **Germany to Save.mov**:
+  - Start screen: "Press any key to begin" over a blurred painting, then the menu column.
+  - Library: heading THE LIBRARY, intro text and a bordered topic list ending in "Exit library".
+  - Options: a dark overlay with On/Off pairs, `100%` sliders and Close.
+  - Achievements: a two-column grid of cards with a picture, bold title, description and medal (we drop the medal).
+  - Discord: a "Discord link: …" line and Back.
+  - Credits: thanks text and music links.
+  - Keywords (about 2:14–2:24, the DNVP status panel): coloured words with a dotted underline; hovering over one shows a summary box above it at once. Round 8 copies the plain text box (measured in `guide/keywords.md`, so you don't need the video). The taller box with a picture, for ideologies, isn't used yet.
+- **Dynamic Social Democracy.mov**: a start menu inside the content box, and the base game's Save/Load overlay (rows Auto-0, Auto-1, 0–7 with Save/Load, Delete, info, Export, then Import and Close).
+- **SD 1.mov / SD 2.mov**: the owner's earlier Godot version. It has a title, a framed map, a blue PFJP-themed menu, "Completed: 0/4" achievements, and a prologue. In `SD 2.mov`, Start Game fades the whole screen to black, then a quote is typed out letter by letter on black, then the prologue screen appears. Round 5 copies that order, and **the quote screen copies it exactly** (look and timings, all measured in `guide/prologue-ui.md`, so you don't need the video). Its prologue screen was a rough attempt and isn't used; the prologue's look is the Suzerain screenshot `Prologue format.png`, without its black top strip. Otherwise, use these videos only as background on the owner's taste.
+- **Warning.png**: Suzerain's opening warning (rebuilt as text in the opening sequence).
+- **Sordland Logo.webp**: the coat of arms (in the game as `assets/img/sordland_logo.webp`).
+- **Main loading screen.png**: Suzerain's launch screen: the logo centred on near-black, with "LAUNCHING" and a gold progress bar. Only the logo's placement is used.
+- **Loading screen.png**: black with "LOADING..." in the bottom right.
+- **Prologue format.png**: the owner's mock-up for the Prologue UI, a Suzerain screenshot (see `guide/prologue-ui.md`). The owner has since removed its black top strip.
+- **Suzerain screenshots**: black screens for story text, a large year with small letter-spaced caps ("1908 KINGDOM OF SORDLAND"), numbered green choices, charcoal panels with maroon details and parchment headings.
