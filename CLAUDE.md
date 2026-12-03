@@ -13,8 +13,8 @@
 
 - A browser game (plain HTML/CSS/JS) that works like a **mod** of *Social Democracy: An Alternate History* by Autumn Chen (MIT licence), called **"the base game"** in this guide.
 - It's set in **Sordland**, the country from *Suzerain*, instead of Weimar Germany. It borrows from two other mods of the base game: **Dynamic Social Democracy (DSD)** and **Germany to Save (GtS)**.
-- Done so far: the **Introduction UI** (the opening sequence, the main menu and its buttons). The **Prologue UI** is built up to choosing the party leader. The owner's easter egg (the Denis Stahler video and the Communist Larper scene) is done, and so are keywords with hover summaries (GtS style). The current job is the owner's keyword rule: keywords only in areas of text. No turns, events or elections yet.
-- The owner's design notes: `Claude Code/Sordish Democracy Assets/Prompts/design-notes.txt`, a plain-text copy of the PDF next to it. Only read it if a task says to.
+- Done so far: the **Introduction UI** (the opening sequence, the main menu and its buttons). The **Prologue UI** is built up to choosing the party leader. The owner's easter egg (the Denis Stahler video and the Communist Larper scene) is done, and so are keywords with hover summaries (GtS style). The keyword rule (keywords only in areas of text) is done too. The current job is the owner's whole prologue (Round 10). No turns, events or elections yet.
+- The owner's design notes: `Claude Code/Sordish Democracy Assets/Prompts/design-notes.txt`, a plain-text copy of the PDF next to it. Only read it if a task says to. The finished prologue is in `Claude Code/Sordish Democracy Assets/References/PROLOGUE.txt` (a plain-text copy of `PROLOGUE.pdf`); Round 10 uses it, and where it differs from the design notes, the prologue copy wins.
 
 ## Ground rules (always apply)
 
@@ -38,19 +38,20 @@
 8. **Licence.** Keep `LICENSE-social-democracy.txt` (the base game's MIT notice). Credits must mention *Social Democracy: An Alternate History* by Autumn Chen.
 9. **Git and privacy.** Never put the owner's real name anywhere. The public name is **Corruptiork**. Commits must be authored as `Corruptiork` with the GitHub noreply email; check `git config` first and stop and ask if it's wrong. Never commit `Claude Code/` (it's in `.gitignore`).
 10. **Keywords only go in areas of text** (the owner's rule). Paragraphs of story and information text can have keywords; buttons and choices, titles and headers, and dates and date descriptions (which count as titles) never do. When you add a new area of text, give it the class `text-area` and keywords appear there by themselves; never call the keyword code on anything else. Details: `guide/keywords.md`.
+11. **All game state lives in `Q`** (`js/state.js`), so a save is just `Q` plus the screen. Values, flags, the prologue's position and the player's picks are all JSON-safe things inside `Q`, never other variables. Details: `guide/save-format.md`.
 
 ## Project layout
 
 ```
 index.html, css/game.css
-js/state.js     ← global game state Q (empty for now)
+js/state.js     ← global game state Q (the prologue's values and flags)
 js/settings.js  ← Options, saved to localStorage
 js/music.js     ← music manager
 js/saves.js     ← Save/Load slots
 js/opening.js   ← opening sequence (warning, logo, click to begin, loading)
 js/intro.js     ← Intro UI menu and its pages
 js/prologue.js  ← Prologue UI (Round 5)
-js/prologue-scenes.js ← prologue scene data (Round 5)
+js/prologue-scenes.js ← prologue scene data (Rounds 5 and 10)
 js/glossary.js  ← the keyword list: words and their summaries (Round 8)
 js/keywords.js  ← finds keywords in areas of text (.text-area) and shows the summary box (Rounds 8 and 9)
 assets/         ← the assets in rule 6
@@ -64,6 +65,8 @@ guide/          ← the detailed specs (see the index below)
 | `guide/opening-sequence.md` | Black screen → warning → logo → click to begin → loading screen → menu |
 | `guide/intro-ui.md` | Menu layout, pages and overlays, what every button does |
 | `guide/prologue-ui.md` | The Prologue UI: quote screen, layout, timeline, scene format, the leader choice |
+| `guide/prologue-scenes.md` | The whole prologue (Round 10): the source text, the scene-by-scene list, the values every choice stores, conditional text, the Richter pop-up |
+| `guide/save-format.md` | For later: what a save holds, and the rule that all game state lives in `Q` |
 | `guide/keywords.md` | Keywords: coloured words with a hover summary box (GtS style), and the keyword list |
 | `guide/music.md` | The Main Theme and Prologue music rules, and the music manager |
 | `guide/look.md` | Colours, fonts, button hover and pressed styles |
@@ -84,3 +87,4 @@ When you finish a task, tick its box here (edit only that line) and stop.
 - [x] **Round 7:** `guide/tasks/round-7.md`: the video gets 40% louder each time, Communist Larper gets the owner's text and stays off the timeline, and its two choices (one is New Game without the warning)
 - [x] **Round 8:** `guide/tasks/round-8.md`: keywords with hover summaries in the GtS style (one list in `js/glossary.js`, the test word "homeland", green and gold, the summary box)
 - [x] **Round 9:** `guide/tasks/round-9.md`: the owner's keyword rule: keywords only in areas of text (the `text-area` class), never in choices, buttons, titles or dates, and found by themselves in any new area of text
+- [x] **Round 10:** `guide/tasks/round-10.md`: the owner's whole prologue (every scene from 1900 to the 1949 election, with the owner's text word for word, conditional text for Richter and Suheil, and every choice's values stored in `Q` but not used yet)

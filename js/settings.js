@@ -63,6 +63,7 @@
     window.populateOptions();
     options_element.style.display = 'block';
     window.keywords.hide();   // an overlay opens
+    if (window.prologue) window.prologue.hideMessage();
     if (!options_element.onclick) {
       // Clicking outside the panel closes it.
       options_element.onclick = function(evt) {

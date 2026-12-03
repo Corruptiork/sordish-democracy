@@ -33,6 +33,38 @@
     return window.settings.animate;
   }
 
+  // ---- Conditions (Round 10) ----
+  // Based on base game: a .dry option's view-if / a [? if x : text ?] block,
+  // read again each time the scene is drawn.
+  //   if: 'x' or ['x', 'y']      → all must be non-zero
+  //   unless: 'x' or ['x', 'y']  → none may be non-zero
+  // A flag nobody has set counts as 0.
+  function asList(names) {
+    if (names === undefined || names === null) return [];
+    return Array.isArray(names) ? names : [names];
+  }
+
+  function conditionHolds(item) {
+    var all = asList(item.if).every(function(name) { return !!Q[name]; });
+    var none = asList(item.unless).every(function(name) { return !Q[name]; });
+    return all && none;
+  }
+
+  // Turns a text item into its words: a string, a list of parts (joined), or
+  // { if, unless, text } with another text item inside. It can nest.
+  function textOf(item) {
+    if (typeof item === 'string') return item;
+    if (Array.isArray(item)) return item.map(textOf).join('');
+    if (item && typeof item === 'object') return conditionHolds(item) ? textOf(item.text) : '';
+    return '';
+  }
+
+  // The scene's choices whose conditions hold, in order. Only these are drawn,
+  // numbered and reachable by the number keys.
+  function drawnChoices(scene) {
+    return (scene.choices || []).filter(conditionHolds);
+  }
+
   // Draws a scene in the centre panel.
   function renderScene(id) {
     var scene = window.PROLOGUE_SCENES[id];
@@ -71,18 +103,24 @@
     // Text. Based on base game: each paragraph as a <p>.
     var text = document.createElement('div');
     text.className = 'prologue-text text-area';   // keywords appear here (guide/keywords.md)
-    (scene.text || []).forEach(function(paragraph) {
+    // Conditional text is worked out here; an item that comes out empty makes
+    // no paragraph.
+    (scene.text || []).forEach(function(item) {
+      var paragraph = textOf(item).trim();
+      if (!paragraph) return;
       var p = document.createElement('p');
       p.textContent = paragraph;
       text.appendChild(p);
     });
     panel.appendChild(text);
 
-    // Choices, numbered 1., 2., 3. Based on base game: ul.choices.
-    if (scene.choices && scene.choices.length) {
+    // Choices, numbered 1., 2., 3. (only the drawn ones count).
+    // Based on base game: ul.choices.
+    var choices = drawnChoices(scene);
+    if (choices.length) {
       var ol = document.createElement('ol');
       ol.className = 'prologue-choices';
-      scene.choices.forEach(function(choice, i) {
+      choices.forEach(function(choice, i) {
         var li = document.createElement('li');
         var a = document.createElement('a');
         a.href = '#';
@@ -217,6 +255,7 @@
   function enterScene(id) {
     clearTimeout(choiceTimer);
     choiceLocked = false;
+    hideMessage();   // the scene changes
     Q.prologue_scene = id;
     addTimelineEntry(window.PROLOGUE_SCENES[id]);
     renderScene(id);
@@ -250,14 +289,25 @@
     });
   }
 
-  // Picks choice number `index` (from 0) in the current scene.
+  // Picks drawn choice number `index` (from 0) in the current scene.
   function pickChoice(index) {
     if (choiceLocked || videoPlaying || !showing) return;
     var scene = window.PROLOGUE_SCENES[Q.prologue_scene];
-    var choice = scene && scene.choices && scene.choices[index];
+    var choice = scene && drawnChoices(scene)[index];
     if (!choice) return;
     window.keywords.hide();   // a choice is picked
+    // blocked: if its condition holds, the choice only shows its message.
+    // Nothing changes, nothing is recorded and the choices stay pickable.
+    if (choice.blocked && conditionHolds(choice.blocked)) {
+      showMessage(choice.blocked.message);
+      return;
+    }
+    hideMessage();
     if (!choice.stay) choiceLocked = true;
+    // Every pick is recorded as the number the player saw, even the ones that
+    // change nothing (the owner will give them a purpose later).
+    if (!Q.prologue_choices) Q.prologue_choices = {};
+    Q.prologue_choices[Q.prologue_scene] = index + 1;
     applyChoice(choice);
 
     // counter + videoPlays + afterPlays: once the video has had all its plays,
@@ -307,6 +357,61 @@
     }
     // Next: the chosen leader's first scene (richter_1 / suheil_1 / stahler_1): waiting for the owner
     // Prologue music stops here when the prologue chain ends (waiting for the owner)
+  }
+
+  // ---- A blocked choice's message (Round 10) ----
+  // Its own box in the middle of the window, below the top bar's clear space.
+  // It fades in, stays a while, then fades out; with Animations Off it appears
+  // and disappears at once. Picking the blocked choice again restarts the
+  // stay. Another choice, a scene change, an overlay or New Game hide it at
+  // once. Not an area of text, so no keywords.
+  var MESSAGE_FADE_IN_MS = 200;    // PLACEHOLDER
+  var MESSAGE_STAY_MS = 7000;      // PLACEHOLDER
+  var MESSAGE_FADE_OUT_MS = 400;   // PLACEHOLDER
+  var messageTimer = null;
+
+  function messageElement() {
+    return document.getElementById('prologue-message');
+  }
+
+  // `parts` is a string or a list of strings and { bold: "words" }.
+  function showMessage(parts) {
+    var box = messageElement();
+    clearTimeout(messageTimer);
+    var wasShowing = box.style.display === 'block' && box.style.opacity === '1';
+    box.innerHTML = '';
+    asList(parts).forEach(function(part) {
+      if (part && typeof part === 'object' && part.bold !== undefined) {
+        var b = document.createElement('b');
+        b.textContent = part.bold;
+        box.appendChild(b);
+      } else {
+        box.appendChild(document.createTextNode(part));
+      }
+    });
+    box.style.display = 'block';
+    if (!wasShowing) {
+      box.style.transition = 'none';
+      box.style.opacity = 0;
+      void box.offsetWidth;
+      box.style.transition = animate() ? 'opacity ' + MESSAGE_FADE_IN_MS + 'ms ease' : 'none';
+      box.style.opacity = 1;
+    }
+    messageTimer = setTimeout(function() {
+      box.style.transition = animate() ? 'opacity ' + MESSAGE_FADE_OUT_MS + 'ms ease' : 'none';
+      box.style.opacity = 0;
+      messageTimer = setTimeout(hideMessage, animate() ? MESSAGE_FADE_OUT_MS : 0);
+    }, MESSAGE_STAY_MS + (wasShowing || !animate() ? 0 : MESSAGE_FADE_IN_MS));
+  }
+
+  // Hides the message at once.
+  function hideMessage() {
+    var box = messageElement();
+    if (!box) return;
+    clearTimeout(messageTimer);
+    box.style.transition = 'none';
+    box.style.opacity = 0;
+    box.style.display = 'none';
   }
 
   // A choice with goTo and fade: true. The centre panel fades out, the new
@@ -562,6 +667,7 @@
   window.prologue = {
     isShowing: function() { return showing; },
     updateVideoVolume: updateVideoVolume,
+    hideMessage: hideMessage,   // an overlay opens (js/intro.js, js/saves.js, js/settings.js)
 
     // Start Game: the whole screen (the top bar included) fades to black, then
     // black, the quote, and the prologue screen fades in with the top bar.
@@ -597,6 +703,7 @@
     hide: function(done) {
       runId += 1;   // cancels the quote sequence if it's still going
       window.keywords.hide();
+      hideMessage();
       clearTimeout(fadeTimer);
       // New Game stops the video at once. The music has already been
       // restarted, so releasing it only clears the hold.

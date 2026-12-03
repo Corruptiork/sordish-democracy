@@ -290,6 +290,7 @@
     var confirm_element = document.getElementById('new-game-confirm');
     confirm_element.style.display = 'block';
     window.keywords.hide();   // an overlay opens
+    if (window.prologue) window.prologue.hideMessage();
     if (!confirm_element.onclick) {
       // Clicking outside the panel closes it.
       confirm_element.onclick = function(evt) {

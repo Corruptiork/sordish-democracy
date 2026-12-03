@@ -199,7 +199,7 @@ window.PROLOGUE_SCENES = {
 - `timeline: false` on a scene means entering it adds **no timeline entry**, and the current entry stays as it was.
 - `newGame: true` on a choice does **exactly what New Game's "Yes" does, without the "Are you sure…?" question**: the prologue music fades out, the prologue fades out, the Intro UI comes back with the Main Theme from the start, and `Q` is reset.
 - The scenes' text is the owner's, word for word, including its capitals, curly quotes and apostrophes. Never correct or reword it.
-- **A choice with no `goTo` ends the scene:** the choices fade away and no buttons appear. That's what happens after picking a leader for now.
+- **A choice with no `goTo` ends the scene:** the choices fade away and no buttons appear. That's what happened after picking a leader until Round 10: from then on Richter and Suheil lead on to the next scene (`guide/prologue-scenes.md`).
 - Where the player is lives in `Q.prologue_scene`, and the timeline in `Q.prologue_timeline` (a list of `{ year, title }`), so a reset or a save later only has to deal with `Q`.
 
 ## The Denis Stahler video (the owner's easter egg, Rounds 6 and 7)
@@ -286,7 +286,7 @@ Under `900px` wide:
 
 - Saving in the prologue (Save stays greyed out for now).
 - Choices that only show if a flag is set (the base game's `view-if`). (Keywords with hover summaries are in `guide/keywords.md`, Round 8.)
-- The leaders' own scenes, and the end of the prologue chain (where the prologue music stops).
+- ~~The leaders' own scenes, and the end of the prologue chain~~ Round 10 builds the whole prologue: `guide/prologue-scenes.md`. Where the prologue music stops is still waiting for the owner.
 
 ## Assumptions (change if the owner says otherwise)
 

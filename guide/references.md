@@ -40,6 +40,8 @@ All paths are inside `Claude Code/Sordish Democracy Assets/References/social_dem
 
 `Claude Code/Sordish Democracy Assets/Prompts/design-notes.txt` is a plain-text copy of the PDF next to it. The Introduction UI section is near the end (it starts at "Note: The UI should be based on…"). The prologue pages at the start begin with "Ignore this tab": don't use that story until the owner says so. The one scene Round 5 needs (choosing the leader) is already copied into `guide/prologue-ui.md`. If the owner says the PDF has changed, tell them the text copy needs remaking.
 
+The finished prologue is `Claude Code/Sordish Democracy Assets/References/PROLOGUE.pdf`, with a plain-text copy `PROLOGUE.txt` next to it (read the text copy, not the PDF). Where it differs from the design notes' prologue, the new one wins: `guide/prologue-scenes.md`. `GUH!.txt` in the same folder is a base-game save file, kept only to show the shape of a save: its value names are the base game's, so never copy them (`guide/save-format.md`).
+
 ## The reference videos and screenshots (you can't watch videos)
 
 - **Germany to Save.mov**:
@@ -50,7 +52,9 @@ All paths are inside `Claude Code/Sordish Democracy Assets/References/social_dem
   - Discord: a "Discord link: …" line and Back.
   - Credits: thanks text and music links.
   - Keywords (about 2:14–2:24, the DNVP status panel): coloured words with a dotted underline; hovering over one shows a summary box above it at once. Round 8 copies the plain text box (measured in `guide/keywords.md`, so you don't need the video). The taller box with a picture, for ideologies, isn't used yet.
-- **Dynamic Social Democracy.mov**: a start menu inside the content box, and the base game's Save/Load overlay (rows Auto-0, Auto-1, 0–7 with Save/Load, Delete, info, Export, then Import and Close).
+- **Dynamic Social Democracy** (the video was deleted by the owner; everything the guide took from it is already built): a start menu inside the content box (Start game, Mod Info, Credits, Achievements), and the base game's Save/Load overlay (rows Auto-0, Auto-1, 0–7 with Save/Load, Delete, info, Export, then Import and Close).
+  - Two contact sheets of frames from the video are in `Claude Code/Sordish Democracy Assets/References/DSD frames/` (you can view images).
+  - The mod is playable online at `https://originn0.github.io/dynamic_social_democracy/`. It's built on the base game's code, so the base game code map above covers the same screens.
 - **SD 1.mov / SD 2.mov**: the owner's earlier Godot version. It has a title, a framed map, a blue PFJP-themed menu, "Completed: 0/4" achievements, and a prologue. In `SD 2.mov`, Start Game fades the whole screen to black, then a quote is typed out letter by letter on black, then the prologue screen appears. Round 5 copies that order, and **the quote screen copies it exactly** (look and timings, all measured in `guide/prologue-ui.md`, so you don't need the video). Its prologue screen was a rough attempt and isn't used; the prologue's look is the Suzerain screenshot `Prologue format.png`, without its black top strip. Otherwise, use these videos only as background on the owner's taste.
 - **Warning.png**: Suzerain's opening warning (rebuilt as text in the opening sequence).
 - **Sordland Logo.webp**: the coat of arms (in the game as `assets/img/sordland_logo.webp`).

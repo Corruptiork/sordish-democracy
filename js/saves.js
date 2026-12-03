@@ -178,6 +178,7 @@
     window.populateSaveSlots();
     save_element.style.display = 'block';
     window.keywords.hide();   // an overlay opens
+    if (window.prologue) window.prologue.hideMessage();
     if (!save_element.onclick) {
       // Clicking outside the panel closes it.
       save_element.onclick = function(evt) {
