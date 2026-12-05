@@ -38,19 +38,17 @@ GtS has a narrow centred column over the background picture: a small bar of text
   4. **Plays the Main Theme again from the beginning** (a new game is a fresh start).
 
 **Options** (top bar, overlay; base: `#options` in `index.html`, option functions in `game.js`; GtS look)
-On/Off radio pairs unless noted, in this order:
+On/Off radio pairs unless noted, in this order. **Round 15 removed Background, Animations and Colour scheme:** the game is always dark, always animated and always shows its backgrounds (see `guide/tasks/round-15.md`).
 
 | Setting | Behaviour |
 |---|---|
-| Background | On = the Merkopa background (the animation, or the still); Off = plain colour (base `enableBg` / `disableBg`) |
 | Event images | Save the choice only (base `enableImages` / `disableImages`). It doesn't hide the Sordland map on the menu. |
-| Animations | Off = no fades or transitions **after** the opening sequence, and the background is the **still** instead of the animation (from the moment the map first appears, even in the opening). The opening's own fades, blur and pulse always animate. (base `enableAnimate` / `disableAnimate`) |
+| **Hover words** | On / Off, **On by default** (Round 15). Off = keywords look like ordinary text, with no colour, underline or summary box (`guide/keywords.md`, "Turning keywords off"). |
 | Skip intro | On = from the next load, the logo and loading screen are dropped: warning → blurred map with "Click anywhere to begin" → Intro UI (see `guide/opening-sequence.md`). **Off by default.** |
 | Music | Off = mute; On = carry on from the same point (base `enableAudio` / `disableAudio`) |
 | Music volume | Slider 0–100 with a `%` beside it, live (base `setVolume`) |
 | Sound effects | Save only |
 | Effects volume | Slider 0–100 with a `%`, save only |
-| Colour scheme | Light / Dark. **Dark is the default.** (base `enableLightMode` / `enableDarkMode`) |
 
 - Close button, and clicking outside also closes it. Everything is saved to `localStorage` and restored on load.
 - Left out on purpose: Language, Mods, Font size and the music player. Only add them if the owner asks.

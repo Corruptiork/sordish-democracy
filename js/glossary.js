@@ -1,9 +1,71 @@
 // Keywords: coloured words that show a summary box on hover.
 // Based on GtS's hover summaries and base game: .tooltip-text (out/html/game.css).
 // Write each keyword once here; every text that uses keywords finds it.
-//   words:   the word or words to find (any capitals match)
-//   summary: the text in the box
+//   words:   the word or words to find (any capitals match). A * at the end means
+//            "and any letters after it" ('Arcasia*' also finds Arcasian, Arcasians);
+//            a * at the start means any letters before it ('*phobia')
+//   summary: the text in the box (plain text; words inside it are never keywords)
 //   colour / hoverColour: only for keywords the owner gives their own colour
 window.GLOSSARY = [
-  { words: ['homeland'], summary: 'PLACEHOLDER TEXT' }   // the owner's test keyword (generic colours)
+  { words: ['Sordland', 'Kingdom of Sordland', 'Republic of Sordland'],
+    summary: 'The nation you call home and destined to govern.' },
+  { words: ['Lachaven'],
+    summary: 'A Megalopolis Tradeport, and financial centre of Sordland.' },
+  { words: ['Century of Revolutions'],
+    summary: 'A significant revolutionary movement that occurred in most of Merkopa and Contana. Toppling existing monarchies in favour representative governments with a written constitution, and the creation of nation states as well as socialist states.' },
+  { words: ['Merkopa*'],
+    summary: 'The continent the suzerainverse is based in.' },
+  { words: ['Arcasia*'],
+    summary: 'A more dystopian version of the United States with more severe privatisation and political silencing.' },
+  { words: ['Valgos', 'Valgos Empire'],
+    summary: 'Based on what I assume to be the British Empire.' },
+  { words: ['Freedom of speech'],
+    summary: 'The principle that supports an individual\'s or community\'s right to articulate opinions and ideas without fear of retaliation, censorship, or legal sanction' },
+  { words: ['Freedom of expression'],
+    summary: 'The right to hold opinions and to seek, receive, and share information and ideas through any medium, such as speech (Umbrella term, you’re more legally accountable for what you say.)' },
+  { words: ['Bludish'],
+    summary: 'a minority ethnicity in Sordland concentrated in Bergia.' },
+  { words: ['Watchtower of Human Rights'],
+    summary: 'An inter-governmental human rights organisation known for fact-finding, impartial reporting, use of media and targeted advocacy. Bring awareness to the human rights in countries it surveys.' },
+  { words: ['Sordish State Corporation'],
+    summary: 'Is the main government corporation tasked with running public construction contracts in Sordland.' },
+  { words: ['King Egmund'],
+    summary: 'The first and only monarch in the Kingdom of Sordland.' },
+  { words: ['Wisci', 'President Wisci', 'Artor S. Wisci'],
+    summary: 'The first and former President of the First Republic of Sordland. Was allegedly assassinated by the Luderin junta during a prison riot in 1928.' },
+  { words: ['Maroon Palace'],
+    summary: 'Formerly the palace of the King Egmund, now repurposed to be the headquarters of the Sordish Government.' },
+  { words: ['Luderin', 'General Luderin'],
+    summary: 'A nationalist and monarchist general who overthrew the First Republic of Sordland and established a military junta. Was one of the three main commanders during the Sordish Civil War. Tried and executed in 1929.' },
+  { words: ['Young Sords'],
+    summary: 'A nationalist paramilitary organisation founded by General Luderin' },
+  { words: ['Black Battalion'],
+    summary: 'A secret police force. Must I say more?' },
+  { words: ['Rikard', 'General Rikard'],
+    summary: 'A communist general who attempted to overthrow Luderin’s military junta starting the Sordish Civil War. One of the main three generals during the civil war. Would eventually be chased east of Holsord before dying in battle against Tarquin Soll.' },
+  { words: ['Tarquin Soll', 'Colonel Tarquin Soll', 'Soll', 'Colonel Soll'],
+    summary: 'One of the three main generals during the Sordish Civil War. Killed Rikard in battle and had Luderin executed. Would go on to found the Second Republic of Sordland, serving as its First President for 16 years before retiring after losing the 1946 USP congress.' },
+  { words: ['Supreme Court'],
+    summary: 'The highest court in Sordland.' },
+  { words: ['United Sordland Party', 'USP'],
+    summary: 'Depending on who you ask. The Centre-Right of Sordish politics. Founded by Tarquin Soll.' },
+  { words: ['People’s Freedom and Justice Party', 'PFJP'],
+    summary: 'Depending on who you ask. The Centre-Left of Sordish politics. Founded by many former members of the Republican Party.' },
+  { words: ['Soll Dam'],
+    summary: 'A dam which powers a significant amount of Bergia and the city of Deyr.' },
+  { words: ['Izzam'],
+    summary: 'a Bludish village that got wiped off the fucking face of the Merkopan continent for the Soll Dam project.' },
+  { words: ['Watani Aschraf'],
+    summary: 'A man of Bludish descent who caught in the crossfire and killed. Seen somewhat as a martyr to the beginning of Bludish resistance to the Sordish state.' },
+  { words: ['Bludish Freedom Party'],
+    summary: 'A regional party representing Bludish people that was banned after the Izzam Incident.' },
+  { words: ['Special Zone of Bergia'],
+    summary: 'Established in 1935 to address the growing unrest in Bergia following the Izzam incident. The governor, appointed by the President hold a special and more concentrated power to address Bergia’s concerns.' },
+  { words: ['Alphonso', 'Ewald Alphonso'],
+    summary: 'A business tycoon and CEO of GASOM. Defeated Tarquin Soll in the 1946 USP congress and assumed the position of Vice President, but was de facto President. Lost the 1949 election to the PFJP.' },
+  { words: ['Ludwig van Kroos'],
+    summary: 'The former chairman of the PFJP, sacked due to the potential of his affair with his secretary becoming a scandal in a highly competitive election. Without his crucial sacking in this timeline, the events of Sordish Democracy would’ve never occurred. And all roads would lead to the canon events.' },
+  // Round 30 (the owner's words).
+  { words: ['Grand National Assembly', 'GNA'],
+    summary: 'The Legislative branch of the Sordish Government.' }
 ];

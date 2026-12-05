@@ -21,17 +21,13 @@
   var BEFORE_ATTRIBUTION_MS = 1100;
   var ATTRIBUTION_FADE_MS = 1500;
   var QUOTE_HOLD_MS = 3000;
-  var QUOTE_FADE_OUT_MS = 2000;    // kept even with Animations Off (the owner's rule)
+  var QUOTE_FADE_OUT_MS = 2000;
   var FADE_IN_MS = 2000;           // the prologue screen and the top bar fade in
   var FADE_OUT_MS = 1200;          // New Game: the same as the Intro UI's fade (PLACEHOLDER)
 
   var showing = false;   // from Start Game until New Game has faded it away
   var runId = 0;         // bumped by hide(), which cancels a sequence in progress
   var fadeTimer = null;
-
-  function animate() {
-    return window.settings.animate;
-  }
 
   // ---- Conditions (Round 10) ----
   // Based on base game: a .dry option's view-if / a [? if x : text ?] block,
@@ -44,9 +40,12 @@
     return Array.isArray(names) ? names : [names];
   }
 
-  function conditionHolds(item) {
-    var all = asList(item.if).every(function(name) { return !!Q[name]; });
-    var none = asList(item.unless).every(function(name) { return !Q[name]; });
+  // `state` is the object the flags are read from (default Q); js/skip.js
+  // passes its own draft.
+  function conditionHolds(item, state) {
+    var s = state || Q;
+    var all = asList(item.if).every(function(name) { return !!s[name]; });
+    var none = asList(item.unless).every(function(name) { return !s[name]; });
     return all && none;
   }
 
@@ -62,7 +61,7 @@
   // The scene's choices whose conditions hold, in order. Only these are drawn,
   // numbered and reachable by the number keys.
   function drawnChoices(scene) {
-    return (scene.choices || []).filter(conditionHolds);
+    return (scene.choices || []).filter(function(choice) { return conditionHolds(choice); });
   }
 
   // Draws a scene in the centre panel.
@@ -169,9 +168,9 @@
 
     var list = Q.prologue_timeline;
     var currentIndex = list.length - 1;
-    // With Animations On, the previous current entry is drawn as current
-    // first, then the ring and the gold border move to the new one.
-    var startIndex = (animate() && showing && previousCurrent >= 0) ? previousCurrent : currentIndex;
+    // The previous current entry is drawn as current first, then the ring
+    // and the gold border move to the new one.
+    var startIndex = (showing && previousCurrent >= 0) ? previousCurrent : currentIndex;
     var boxes = [];
     list.forEach(function(entry, i) {
       var box = document.createElement('div');
@@ -220,7 +219,7 @@
     var bottom = current.offsetTop + current.offsetHeight + TIMELINE_GAP_PX;
     var target = Math.max(0, bottom - column.clientHeight);
     if (target > column.scrollTop) {
-      if (smooth && animate() && column.scrollTo) {
+      if (smooth && column.scrollTo) {
         column.scrollTo({ top: target, behavior: 'smooth' });
       } else {
         column.scrollTop = target;
@@ -241,6 +240,23 @@
     document.getElementById('prologue').style.setProperty(
       '--prologue-clear', Math.ceil(bottom + CLEAR_SPACE_EXTRA_PX) + 'px');
   }
+
+  // The Skip Prologue box hangs off the top bar's right edge, so the bar is
+  // moved left by half the box's width (css/game.css) and the two sit in the
+  // centre together. The width is measured again whenever it changes (font
+  // size, resizing). The box shares the bar's border, hence the 1px.
+  function measureSkipLink() {
+    var link = document.getElementById('skip-prologue-link');
+    var w = link.offsetWidth;
+    if (w > 0) {
+      document.body.style.setProperty('--skip-link-width', Math.max(0, w - 1) + 'px');
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.ResizeObserver) {
+      new ResizeObserver(measureSkipLink).observe(document.getElementById('skip-prologue-link'));
+    }
+  });
 
   // Resizing changes the clear space and the boxes' wrapping, so both are
   // measured again.
@@ -273,19 +289,21 @@
   //   clear: ['x']      → Q.x = 0
   //   change: { x: 5 }  → Q.x += 5
   //   counter: 'x'      → Q.x += 1
-  function applyChoice(choice) {
+  // `target` is the object changed (default Q); js/skip.js passes its own draft.
+  function applyChoice(choice, target) {
+    var t = target || Q;
     (choice.set || []).forEach(function(name) {
-      Q[name] = 1;
+      t[name] = 1;
     });
     (choice.clear || []).forEach(function(name) {
-      Q[name] = 0;
+      t[name] = 0;
     });
     if (choice.counter) {
-      Q[choice.counter] = (Q[choice.counter] || 0) + 1;
+      t[choice.counter] = (t[choice.counter] || 0) + 1;
     }
     var change = choice.change || {};
     Object.keys(change).forEach(function(name) {
-      Q[name] = (Q[name] || 0) + change[name];
+      t[name] = (t[name] || 0) + change[name];
     });
   }
 
@@ -309,6 +327,12 @@
     if (!Q.prologue_choices) Q.prologue_choices = {};
     Q.prologue_choices[Q.prologue_scene] = index + 1;
     applyChoice(choice);
+
+    // endPrologue: the prologue's last choice ends the prologue and the game begins.
+    if (choice.endPrologue) {
+      end();
+      return;
+    }
 
     // counter + videoPlays + afterPlays: once the video has had all its plays,
     // the next pick moves to the afterPlays scene instead (no video).
@@ -347,7 +371,7 @@
     var remove = function() {
       if (ol && ol.parentNode) ol.parentNode.removeChild(ol);
     };
-    if (ol && animate()) {
+    if (ol) {
       ol.style.pointerEvents = 'none';
       ol.style.transition = 'opacity ' + CHOICE_FADE_MS + 'ms ease';
       ol.style.opacity = 0;
@@ -361,8 +385,7 @@
 
   // ---- A blocked choice's message (Round 10) ----
   // Its own box in the middle of the window, below the top bar's clear space.
-  // It fades in, stays a while, then fades out; with Animations Off it appears
-  // and disappears at once. Picking the blocked choice again restarts the
+  // It fades in, stays a while, then fades out. Picking the blocked choice again restarts the
   // stay. Another choice, a scene change, an overlay or New Game hide it at
   // once. Not an area of text, so no keywords.
   var MESSAGE_FADE_IN_MS = 200;    // PLACEHOLDER
@@ -394,14 +417,14 @@
       box.style.transition = 'none';
       box.style.opacity = 0;
       void box.offsetWidth;
-      box.style.transition = animate() ? 'opacity ' + MESSAGE_FADE_IN_MS + 'ms ease' : 'none';
+      box.style.transition = 'opacity ' + MESSAGE_FADE_IN_MS + 'ms ease';
       box.style.opacity = 1;
     }
     messageTimer = setTimeout(function() {
-      box.style.transition = animate() ? 'opacity ' + MESSAGE_FADE_OUT_MS + 'ms ease' : 'none';
+      box.style.transition = 'opacity ' + MESSAGE_FADE_OUT_MS + 'ms ease';
       box.style.opacity = 0;
-      messageTimer = setTimeout(hideMessage, animate() ? MESSAGE_FADE_OUT_MS : 0);
-    }, MESSAGE_STAY_MS + (wasShowing || !animate() ? 0 : MESSAGE_FADE_IN_MS));
+      messageTimer = setTimeout(hideMessage, MESSAGE_FADE_OUT_MS);
+    }, MESSAGE_STAY_MS + (wasShowing ? 0 : MESSAGE_FADE_IN_MS));
   }
 
   // Hides the message at once.
@@ -416,7 +439,7 @@
 
   // A choice with goTo and fade: true. The centre panel fades out, the new
   // scene is drawn, then it fades in; the choices do nothing until it has.
-  // New Game cancels it (runId). Cuts with Animations Off.
+  // New Game cancels it (runId).
   var SCENE_FADE_MS = 600;  // PLACEHOLDER
   function fadeToScene(target) {
     var id = runId;
@@ -438,8 +461,7 @@
   // ---- A choice's video (the Denis Stahler easter egg, Round 6) ----
   // Not in the prologue's format (the owner's rule): the bare video pops up in
   // the centre of the window, over the prologue and under the top bar, and
-  // disappears when it ends. No backdrop, border or fades, with Animations On
-  // or Off. The prologue music pauses for it and carries on afterwards. While
+  // disappears when it ends. No backdrop, border or fades. The prologue music pauses for it and carries on afterwards. While
   // it plays the choices and number keys do nothing.
   //
   // Loudness: browsers can't go above 100% without Web Audio (which goes
@@ -537,12 +559,12 @@
     });
   }
 
-  // Fades an element's opacity over `ms` (at once with Animations Off).
+  // Fades an element's opacity over `ms`.
   function fadeTo(id, el, opacity, ms) {
-    el.style.transition = animate() ? 'opacity ' + ms + 'ms ease' : 'none';
+    el.style.transition = 'opacity ' + ms + 'ms ease';
     void el.offsetWidth;
     el.style.opacity = opacity;
-    return wait(id, animate() ? ms : 0);
+    return wait(id, ms);
   }
 
   // ---- The quote screen ----
@@ -591,21 +613,6 @@
     return next();
   }
 
-  // The quote's fade-out to black, which happens even with Animations Off
-  // (the owner's rule). It's stepped by timers, since body.no-animations turns
-  // CSS transitions off.
-  function forceFadeOut(id, el, ms) {
-    var STEP_MS = 20;
-    var start = Date.now();
-    el.style.transition = 'none';
-    function step() {
-      var t = Math.min(1, (Date.now() - start) / ms);
-      el.style.opacity = 1 - t;
-      return t < 1 ? wait(id, STEP_MS).then(step) : null;
-    }
-    return Promise.resolve().then(step);
-  }
-
   // The quote typed out, the attribution, the hold, then the fade to black.
   function playQuote(id) {
     var quote = buildQuote();
@@ -613,15 +620,6 @@
     block.style.transition = 'none';
     block.style.opacity = 1;
     quote.attribution.style.opacity = 0;
-
-    if (!animate()) {
-      // Animations Off (the owner's rule): no typing. The whole quote and
-      // attribution appear at once, hold, and still fade out to black.
-      quote.lines.forEach(function(line) { showLetters(line, line.text.length); });
-      quote.attribution.style.opacity = 1;
-      return wait(id, QUOTE_HOLD_MS)
-        .then(function() { return forceFadeOut(id, block, QUOTE_FADE_OUT_MS); });
-    }
 
     // Types whatever lines are in PROLOGUE_QUOTE.lines; the last one, whichever
     // it is, types more slowly.
@@ -642,13 +640,74 @@
       .then(function() { return fadeTo(id, block, 0, QUOTE_FADE_OUT_MS); });
   }
 
+  // ---- The end of the prologue ----
+  // The prologue screen fades to black over about 1 s, like Start Game's fade.
+  // The top bar stays where it is: the game's
+  // black screen is already under the prologue, and in-prologue is swapped for
+  // in-game, which holds the top bar in the same place. Then the game begins
+  // (js/game.js). The prologue music keeps playing.
+  // The Skip Prologue link goes: with `fade` it fades out over the ending
+  // fade, otherwise it goes at once.
+  var skipLinkTimer = null;
+  function removeSkipLink(fade) {
+    var body = document.body;
+    var link = document.getElementById('skip-prologue-link');
+    var wasShown = body.classList.contains('prologue-skippable');
+    body.classList.remove('prologue-skippable');
+    clearTimeout(skipLinkTimer);
+    var reset = function() {
+      body.classList.remove('prologue-skip-leaving');
+      link.style.transition = '';
+      link.style.opacity = '';
+    };
+    if (fade && wasShown) {
+      body.classList.add('prologue-skip-leaving');
+      link.style.transition = 'opacity ' + TO_BLACK_MS + 'ms ease';
+      void link.offsetWidth;
+      link.style.opacity = 0;
+      skipLinkTimer = setTimeout(reset, TO_BLACK_MS);
+    } else {
+      reset();
+    }
+  }
+
+  function end() {
+    var id = ++runId;
+    choiceLocked = true;
+    removeSkipLink(true);
+    window.keywords.hide();
+    hideMessage();
+    clearTimeout(fadeTimer);
+    clearTimeout(choiceTimer);
+    window.game.showBlack();
+    var el = document.getElementById('prologue');
+    fadeTo(id, el, 0, TO_BLACK_MS)
+      .then(function() {
+        el.style.display = 'none';
+        el.style.transition = '';
+        showing = false;
+        document.body.classList.add('in-game');
+        document.body.classList.remove('in-prologue');
+        window.applySettings();
+        window.game.begin();
+      })
+      .catch(function(err) {
+        if (err !== CANCELLED) throw err;
+      });
+  }
+
   // ---- The prologue screen ----
   // Shows it at the start scene, under the black quote screen.
   function showPrologueScreen() {
     var el = document.getElementById('prologue');
     // Always dark, and the Merkopa video pauses under the picture.
     document.body.classList.add('in-prologue');
+    // The owner's temporary Skip Prologue link comes with the top bar (js/skip.js).
+    if (typeof SKIP_PROLOGUE_ENABLED !== 'undefined' && SKIP_PROLOGUE_ENABLED) {
+      document.body.classList.add('prologue-skippable');
+    }
     window.applySettings();
+    measureSkipLink();
 
     // The position lives in Q, which New Game resets (js/state.js), so a new
     // game starts fresh at the leader scene.
@@ -668,10 +727,12 @@
     isShowing: function() { return showing; },
     updateVideoVolume: updateVideoVolume,
     hideMessage: hideMessage,   // an overlay opens (js/intro.js, js/saves.js, js/settings.js)
+    end: end,                   // the prologue's last choice (and later the Skip Prologue button)
+    conditionHolds: conditionHolds,   // js/skip.js walks the scenes with these
+    applyChoice: applyChoice,
 
     // Start Game: the whole screen (the top bar included) fades to black, then
     // black, the quote, and the prologue screen fades in with the top bar.
-    // With Animations Off the fades are cuts, except the quote's fade-out.
     start: function() {
       var id = ++runId;
       clearTimeout(fadeTimer);
@@ -702,6 +763,7 @@
     // New Game: fades the prologue out, then runs `done`.
     hide: function(done) {
       runId += 1;   // cancels the quote sequence if it's still going
+      removeSkipLink(false);
       window.keywords.hide();
       hideMessage();
       clearTimeout(fadeTimer);
@@ -716,19 +778,15 @@
         });
         showing = false;
         document.body.classList.remove('in-prologue');
-        // The colour scheme and the Merkopa video come back.
+        // The Merkopa video comes back.
         window.applySettings();
         if (done) done();
       };
       els.forEach(function(el) {
-        el.style.transition = animate() ? 'opacity ' + FADE_OUT_MS + 'ms ease' : 'none';
+        el.style.transition = 'opacity ' + FADE_OUT_MS + 'ms ease';
         el.style.opacity = 0;
       });
-      if (animate()) {
-        fadeTimer = setTimeout(finish, FADE_OUT_MS);
-      } else {
-        finish();
-      }
+      fadeTimer = setTimeout(finish, FADE_OUT_MS);
     }
   };
 }());

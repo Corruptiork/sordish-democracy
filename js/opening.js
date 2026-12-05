@@ -4,7 +4,7 @@
 // Runs once per page load. Always black and dark, whatever the colour scheme.
 // With Skip intro On, the logo and loading screen are cut: warning → blurred map
 // with "Click anywhere to begin" → the map clears and the Intro UI fades in.
-// The opening always animates; the Animations setting only applies after it.
+// The opening always animates (Round 15: there is no Animations option).
 (function() {
   // ---- Timings (all in milliseconds) ----
   var BLACK_BEFORE_WARNING_MS = 1000;  // PLACEHOLDER
@@ -29,7 +29,7 @@
   // ---- Loading tasks ----
   // Later code can make the loading screen wait for something with
   // window.addLoadingTask(promise). The background still is the first task;
-  // runOpening adds the background video if Animations is On.
+  // runOpening adds the background video.
   var loadingTasks = [];
 
   window.addLoadingTask = function(promise) {
@@ -88,16 +88,14 @@
     })]);
   }
 
-  // Stage 7: the black fades away to show the map (or the plain background
-  // colour if Background is Off), and the Intro UI fades in over it.
+  // Stage 7: the black fades away to show the map, and the Intro UI fades in
+  // over it.
   function revealIntro(opening, page) {
     page.style.transition = 'opacity ' + INTRO_FADE_IN_MS + 'ms ease, visibility 0s';
     page.classList.add('revealed');
     return fadeTo(opening, 0, INTRO_FADE_IN_MS).then(function() {
       hide(opening);
       page.style.transition = '';
-      // The opening is over: the Animations setting applies from now on.
-      window.openingFinished = true;
       window.applySettings();
     });
   }
@@ -140,10 +138,9 @@
     var background = document.getElementById('bg1');
     var page = document.getElementById('page');
 
-    // The background video only loads if Animations is On (js/background.js).
-    if (window.settings.animate) {
-      window.addLoadingTask(window.background.videoReady());
-    }
+    // The background video always preloads (an error still counts as done,
+    // js/background.js).
+    window.addLoadingTask(window.background.videoReady());
 
     // Stage 1: black screen.
     var warningDone = wait(BLACK_BEFORE_WARNING_MS)

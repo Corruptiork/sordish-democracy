@@ -232,14 +232,10 @@
     });
   }
 
-  // Runs `fn` once the fade has finished (straight away if Animations is Off).
+  // Runs `fn` once the fade has finished.
   function afterFade(fn) {
     clearTimeout(fadeTimer);
-    if (window.settings.animate) {
-      fadeTimer = setTimeout(fn, FADE_OUT_MS);
-    } else {
-      fn();
-    }
+    fadeTimer = setTimeout(fn, FADE_OUT_MS);
   }
 
   // New Game is greyed out until the game has started.
@@ -253,6 +249,7 @@
     window.hideOptions();
     window.hideSaveSlots();
     window.hideNewGameConfirm();
+    window.hideSkipPrologue();
   }
 
   // ---- Start Game ----
@@ -332,8 +329,13 @@
       window.scrollTo(0, 0);
     };
     if (window.prologue.isShowing()) {
-      // The prologue fades out and the Merkopa background comes back.
+      // The prologue fades out and the Merkopa background comes back. The
+      // game's black screen goes too, in case the prologue was ending.
+      window.game.hide();
       window.prologue.hide(backToMenu);
+    } else if (window.game.isShowing()) {
+      // The game screen fades out (js/game.js).
+      window.game.hide(backToMenu);
     } else {
       document.getElementById('content').classList.add('faded-out');
       afterFade(backToMenu);

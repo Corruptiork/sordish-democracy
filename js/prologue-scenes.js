@@ -31,6 +31,8 @@
 //   afterPlays: 'id'  → with a counter: the pick after the last play moves to this scene
 //   fade: true        → with goTo: the scene fades out and the new one fades in
 //   newGame: true     → does what New Game's "Yes" does, without the question
+//   endPrologue: true → the prologue's last choice: it ends the prologue and
+//                       the game begins (js/prologue.js → end, js/game.js)
 
 // The quote typed out on black after Start Game. The owner pastes in the
 // quote's three lines; never write or change them here.
@@ -72,7 +74,7 @@ window.PROLOGUE_SCENES = {
     title: 'Communist Larper',
     timeline: false,   // the owner's rule: not part of the timeline
     text: [
-      "Okay mate, I get it, you’re either a communist or wannabe communist larper; but get this! Sordland is NOT a communist nation. General Luderin EXECUTED hundreds of Communists before the Sordish Civil War. Furthermore, President Soll both discriminated and persecuted Communists, and importantly for your information, he's a statist, NOT a socialist.",
+      "Okay mate, I get it, you’re either a communist or wannabe communist larper; but get this! Sordland is NOT a communist nation. General Luderin EXECUTED hundreds of Communists before the Sordish Civil War. Furthermore, President Soll both discriminated and persecuted communists, and importantly for your information, he's a statist, NOT a socialist.",
       "Do you REALLY think as a person who has put significant effort in understanding politics and the abomination of factionalism within a party would just “let” you larp as a communist? Particularly when for almost two decades, it’s been ideologically engrained to be loathed by ~90% of the population and the fact that the 1949 presidential election was extremely tight canonically?"
     ],
     image: null,
@@ -101,9 +103,9 @@ window.PROLOGUE_SCENES = {
     image: null,
     choices: [
       // Richter: each pick also has the owner's "Additionally: +1 to leader’s economics".
-      { if: 'spirit_richter', text: "Minor in Law",        change: { negotiation: 1, economics: 1 },             set: ['degree_law'],      goTo: 'societies', fade: true },
-      { if: 'spirit_richter', text: "Honours in Business", change: { economics: 2 },                             set: ['degree_business'], goTo: 'societies', fade: true },
-      { if: 'spirit_richter', text: "Minor in History",    change: { international_relations: 1, economics: 1 }, set: ['degree_history'],  goTo: 'societies', fade: true },
+      { if: 'spirit_richter', text: "A minor in Law",        change: { negotiation: 1, economics: 1 },             set: ['degree_law'],      goTo: 'societies', fade: true },
+      { if: 'spirit_richter', text: "A honours in Business", change: { economics: 2 },                             set: ['degree_business'], goTo: 'societies', fade: true },
+      { if: 'spirit_richter', text: "A minor in History",    change: { international_relations: 1, economics: 1 }, set: ['degree_history'],  goTo: 'societies', fade: true },
       // Suheil: each pick also has the owner's "Additionally: +1 to leader’s popular opinion".
       { if: 'spirit_suheil', text: "Law at Holsord State University",            change: { negotiation: 1, popular_opinion: 1 },             set: ['degree_law'],      goTo: 'societies', fade: true },
       { if: 'spirit_suheil', text: "Business at the Lachaven Business School",   change: { economics: 1, popular_opinion: 1 },               set: ['degree_business'], goTo: 'societies', fade: true },
@@ -135,14 +137,14 @@ window.PROLOGUE_SCENES = {
     title: "The Great Debate",
     text: [
       "The halls were filled with bickering students, slamming the affirmative or negative depending on their position. Many great debates had occurred over the years but none quite like this.",
-      "The Century of Revolutions was spreading rapidly across the Merkopan Continent, from Arcasia almost a century ago to the Vaglos Empire and whispers in Sordland. These movements had spread with it the ideas of a liberalising society, one where the rights of man were uplifted from the oppressive resistance of reforms by the Monarchies of the continent.",
-      "The argument had centred around the idea between the Freedom of Speech and Freedom of Expression. To what extent should the liberalisation of man go, no one quite agreed.",
+      "The Century of Revolutions was spreading rapidly across the Merkopan continent, from Arcasia almost a century ago to the Valgos Empire and whispers in Sordland. These movements had spread with it the ideas of a liberalising society, one where the rights of man were uplifted from the oppressive resistance of reforms by the monarchies of the continent.",
+      "The argument had centred around the idea between the freedom of speech and freedom of expression. To what extent should the liberalisation of man go, no one quite agreed.",
       "Determining this was your chance to stand out among the crowd and expose yourself to a wider audience, you boldly declared that the winning argument was..."
     ],
     image: null,
     choices: [
-      { text: "Freedom of Speech",      change: { communist_tolerance: 1, cps_relations: 5, usp_relations: -5 }, goTo: 'internship', fade: true },
-      { text: "Freedom of Expression", change: { communist_tolerance: -1, usp_relations: 3 },                   goTo: 'internship', fade: true }
+      { text: "Freedom of speech",      change: { communist_tolerance: 1, cps_relations: 5, usp_relations: -5 }, goTo: 'internship', fade: true },
+      { text: "Freedom of expression", change: { communist_tolerance: -1, usp_relations: 3 },                   goTo: 'internship', fade: true }
     ]
   },
 
@@ -177,7 +179,7 @@ window.PROLOGUE_SCENES = {
     ],
     image: null,
     choices: [
-      { text: "The Bludish people must be uplifted.", change: { bear_trap_tolerance: 1, bludish_opinion: 1, bludish_voters_independents: 5, international_relations: 1 }, goTo: 'internship', fade: true }
+      { text: "The Bludish people must be uplifted.", change: { bear_trap_tolerance: 1, wpb_relations: 5, bludish_voters_independents: 5, international_relations: 1 }, goTo: 'internship', fade: true }
     ]
   },
 
@@ -189,9 +191,9 @@ window.PROLOGUE_SCENES = {
       // "If Richter:"
       { if: 'spirit_richter', text: [
         { if: 'society_human_rights', text: "Thanks to your previous efforts you were able to secure an internship with the Watchtower of Human Rights with extreme ease. " },
-        { unless: 'society_human_rights', text: "After finishing your degree, your interest in Arcasia’s Liberal democracy piqued your interest. With your father’s blessing and funding you decided to work with the Watchtower of Human Rights as a way to explore Arcasian Society. " },
-        "During your internship, you participated in fact-finding and impartial reporting in Arcasia. The briefing you helped with on human rights conditions in some 26 countries exposed yourself to the world of misery that people face. You would not forget their struggles and promised yourself you would fight for the liberalisation of everyone’s rights."] },
-      { if: 'spirit_richter', text: "Additionally, during your stay in Arcasia, the Capitalist and Liberal society had an immense impact on your own personal ideology, driving you from any impulsive thoughts into one clear ideology you believed was the best in the world." },
+        { unless: 'society_human_rights', text: "After finishing your degree, your interest in Arcasia’s liberal democracy piqued your interest. With your father’s blessing and funding you decided to work with the Watchtower of Human Rights as a way to explore Arcasian Society. " },
+        "During your internship, you participated in fact-finding and impartial reporting in Arcasia. The briefing you helped with on human rights conditions in some twenty-six countries exposed yourself to the world of misery that people face. You would not forget their struggles and you promised yourself you would fight for the rights of everyone."] },
+      { if: 'spirit_richter', text: "Additionally, during your stay in Arcasia, the capitalist and liberal society had an immense impact on your own personal ideology, driving you from any impulsive thoughts into one clear ideology you believed was the best in the world." },
       // "If Suheil:"
       { if: 'spirit_suheil', text: [
         "Despite your degree in ",
@@ -219,9 +221,9 @@ window.PROLOGUE_SCENES = {
     text: [
       ["Despite the Century of Revolutions beginning in Arcasia, in West Merkopa, the ideas brought with it had managed to spread across the continent, and finally to the Kingdom of Sordland. ",
         { if: 'spirit_richter', text: "Despite your absence from Sordland, your fellow peers would break the news to you. Shouting your name, instructing you to come down to the radio in the break room." }],
-      "The constant suppression of the Republicans in Parliament and in the Nation by King Egmund had reached a boiling point. The following years before the impending confrontation, the de-facto head of the Republican Faction, Artor S. Wisci, had travelled from town to town, gathering public support for a full on revolution.",
+      "The constant suppression of the Republicans in parliament and in the nation by King Egmund had reached a boiling point. The following years before the impending confrontation, the de facto head of the Republican faction, Artor S. Wisci, had travelled from town to town, gathering public support for a full on revolution.",
       "In 1923, he marched with one-hundred-thousand demonstrators in Holsord and was greeted with the 1st Army. Unfortunately for King Egmund, soldiers don't exactly like having to fire on their own citizens, they mutinied, with some joining the demonstrations themselves.",
-      "Within a matter of hours, both the populace and military were against King Egmund, eventually he abdicated the throne and Wisci declared the end of the Monarchy. Together with the members of the Republican faction, he wrote a new constitution and proclaimed the Republic of Sordland."
+      "Within a matter of hours, both the populace and military were against King Egmund, eventually he abdicated the throne and Wisci declared the end of the monarchy. Together with the members of the Republican faction, he wrote a new constitution and proclaimed the Republic of Sordland."
     ],
     image: null,
     choices: [
@@ -239,11 +241,11 @@ window.PROLOGUE_SCENES = {
       [{ if: 'spirit_richter', text: "Having arrived back in Sordland, " },
         "You had decided to join the Republican party of Sordland as a way to engage with the people who would reshape the nation for decades to come. You meet many new faces with all sorts of ideas for the new Republic. Additionally you met ",
         { if: 'spirit_richter', text: "Manoly Suheil, a woman from a humble beginning trying to shatter the prejudice against women in society. " },
-        { if: 'spirit_suheil', text: "a man from luxurious beginnings who was able to experience the world and what life had to offer. " },
+        { if: 'spirit_suheil', text: "Frens Richter, a man from luxurious beginnings who was able to experience the world and what life had to offer. " },
         "Despite your ideological differences, you both kept on meeting each other at Republican events and eventually became quite acquainted with one another."],
-      "Everything had proceeded accordingly, with the First Sordish elections scheduled at the end of May this year, with President Wisci as the only real candidate, you knew that he would bring Sordland into a vibrant future.",
-      "A few days before the election, while you were one of many members of the party helping to organise the election, soldiers of the 3rd and 4th armies barged into the maroon palace and placed everyone they could find under immediate arrest. You barely managed to escape the chaos.",
-      "Later on at the radio station. General Luderin announced the suspension of the Constitution and declaration of martial law. Blaming former President Wisci and the revolution for making Sordland a puppet of foreign powers."
+      "Everything had proceeded accordingly, with the first Sordish elections scheduled at the end of May this year, with President Wisci as the only real candidate, you knew that he would bring Sordland into a vibrant future.",
+      "A few days before the election, while you were one of many members of the party helping to organise the election, soldiers of the 3rd and 4th armies barged into the Maroon Palace and placed everyone they could find under immediate arrest. You barely managed to escape the chaos.",
+      "Later on at the radio station. General Luderin announced the suspension of the constitution and declaration of martial law. Blaming former President Wisci and the revolution for making Sordland a puppet of foreign powers."
     ],
     image: null,
     choices: [
@@ -258,8 +260,8 @@ window.PROLOGUE_SCENES = {
     date: "29th of May",
     title: "The Communist Purge",
     text: [
-      "General Luderin was swift to promote nationalist organisations and values amongst the Sordish Youth, having founded the Young Sord to ensure a nationalist ethic. Additionally, General Luderin had founded the Black Battalion, a secret police force tasked with silencing dissidents and maintaining order.",
-      "However, public outcry against the coup convinced General Luderin to take drastic actions to secure his power on Sordland. On the 29th of May 1928, he had communist and left-wing activists rounded up and executed one hundred at Holsord Square, the brutality of the executions were to be a reminder to dissidents of their fate should they try to rebel.",
+      "Luderin was swift to promote nationalist organisations and values amongst the Sordish youth, having founded the Young Sords to ensure a nationalist ethic. Additionally, Luderin had founded the Black Battalion, a secret police force tasked with silencing dissidents and maintaining order.",
+      "However, public outcry against the coup convinced Luderin to take drastic actions to secure his power on Sordland. On the 29th of May 1928, he had communist and left-wing activists rounded up and executed in the hundreds at Holsord Square, the brutality of the executions were to be a reminder to dissidents of their fate should they try to rebel.",
       "During the purges, many left-wing sympathisers were desperate to escape the Black Battalion’s persecution. However you yourself, were at risk of detainment yourself. In this moment of struggle you…"
     ],
     image: null,
@@ -291,8 +293,8 @@ window.PROLOGUE_SCENES = {
     date: "2nd of June",
     title: "The Civil War",
     text: [
-      "The ongoing executions against dissidents resulted in many civilians taking up arms against the military junta; eventually, General Rikard, who had stayed out of conflict until the executions, sent an ultimatum to Luderin to stop the violence and restore the Wisci Administration. When General Luderin rejected, Rikard launched an attack on General Luderin's forces in Holsord on June 2, 1928. Beginning the Sordish Civil War.",
-      "General Rikard’s 7th army had successfully driven out the 3rd and 4th armies out of the Capital, supplying the Red Youth militia with supplies and manpower to ensure control over the Holsord’s Streets."
+      "The ongoing executions against dissidents resulted in many civilians taking up arms against the military junta; eventually, General Rikard, who had stayed out of conflict until the executions, sent an ultimatum to Luderin to stop the violence and restore the Wisci Administration. When Luderin rejected it, Rikard launched an attack on Luderin's forces in Holsord on June 2, 1928. Beginning the Sordish Civil War.",
+      "Rikard’s 7th army had successfully driven out the 3rd and 4th armies out of the capital, supplying the Red Youth militia with supplies and manpower to ensure control over the Holsord’s Streets."
     ],
     image: null,
     choices: [
@@ -308,9 +310,9 @@ window.PROLOGUE_SCENES = {
     title: "The Civil War",
     timeline: false,
     text: [
-      "After nearly two years of brutal civil war, the previously neutral 6th Army, led by Colonel Tarquin Soll, entered the war and attacked General Rikard alongside General Luderin’s forces in a surprise attack. Their combined success allowed the 6th army to capture the western districts of Holsord. However disagreements between the two leaders eventually led to infighting amongst themselves.",
-      "Eventually General Kruger, who had initially supported Luderin, but later turned against him after Luderin’s mass executions in 1928. Eventually with his 4th army, defected to the Sollist Faction. Meanwhile General Rikard launched an attack against General Luderin, destroying his 3rd army and forcing him to seek refuge with Tarquin Soll’s 6th army.",
-      "Soll then launched his own counteroffensive against the 7th Army which resulted in General Rikard's death, bringing an end to the civil war on March 14, 1929."
+      "After nearly two years of brutal civil war, the previously neutral 6th Army, led by Colonel Tarquin Soll, entered the war and attacked Rikard with Luderin’s forces in a surprise attack. Their combined success allowed the 6th army to capture the western districts of Holsord. However disagreements between the two leaders eventually led to infighting amongst themselves.",
+      "Eventually General Kruger, who had initially supported Luderin but later turned against him after Luderin’s mass executions in 1928, with his 4th army, defected to the Sollist faction. Meanwhile Rikard launched an attack against Luderin, destroying his 3rd army and forcing him to seek refuge with Tarquin Soll’s 6th army.",
+      "Soll then launched his own counteroffensive against the 7th Army which resulted in Rikard's death, bringing an end to the civil war on March 14, 1929."
     ],
     image: null,
     choices: [
@@ -324,7 +326,7 @@ window.PROLOGUE_SCENES = {
     title: "The Second Republic",
     text: [
       "Soon after the death of General Rikard, General Luderin was placed on trial, accused of obstructing democracy, deposing democratically elected President Artor S. Wisci, and abolishing the Constitution. He was sentenced to death by the Supreme Court and executed shortly thereafter. However, commanders of the 4th army were spared any form of legal action due to their defection.",
-      "Eventually, Soll announced the restoration of the Republic and founded the United Sordland Party. After establishing a temporary military government, one of Soll's first acts was the writing of a new constitution. Eventually, in the first democratic elections in Sordish history, the United Sordland Party was elected in a landslide victory, elevating the Colonel into the Presidency.",
+      "Eventually, Soll announced the restoration of the Republic and founded the United Sordland Party. After establishing a temporary military government, one of Soll's first acts was the writing of a new constitution. Eventually, in the first democratic elections in Sordish history, the USP was elected in a landslide victory, elevating the colonel into the Presidency.",
       "During the Election, you decided to…"
     ],
     image: null,
@@ -341,8 +343,8 @@ window.PROLOGUE_SCENES = {
     date: "19th of March",
     title: "The Lachaven Congress",
     text: [
-      "Despite the restoration of the Republic, many liberals and reformists were deeply unhappy with both the Soll Presidency and Constitution; compared to the previous one, the state and particularly the Presidency had an increasingly totalist reach in authority.",
-      "Additionally, with the lack of a clear opposition to the United Sordland Party, the stagnation of politics risked stagnating the nation itself. Many former Republicans, despite their differences all united under one common goal: The reformation of Sordland. This would see you climb up the ladder significantly in your faction thanks to the many connections you had established up to this point.",
+      "Despite the restoration of the Republic, many liberals and reformists were deeply unhappy with both the Soll Presidency and constitution; compared to the previous one, the state and particularly the presidency had an increasingly totalist reach in authority.",
+      "Additionally, with the lack of a clear opposition to the USP, the stagnation of politics risked stagnating the nation itself. Many former Republicans, despite their differences, all united under one common goal: the reformation of Sordland. This would see you climb up the ladder significantly in your faction thanks to the many connections you had established up to this point.",
       "With the goal of reform being the unifying priority of a room of squabbling economic differences, The People’s Freedom and Justice Party was born."
     ],
     image: null,
@@ -364,8 +366,8 @@ window.PROLOGUE_SCENES = {
     ],
     image: null,
     choices: [
-      { text: "Explode at the Government’s act of tyranny.", change: { bludish_opinion: 1, bludish_voters_independents: 5, usp_relations: -10 }, goTo: 'election_1945', fade: true },
-      { text: "Remain silent", change: { bludish_opinion: -1 }, goTo: 'election_1945', fade: true }
+      { text: "Explode at the Government’s act of tyranny.", change: { wpb_relations: 5, bludish_voters_independents: 5, usp_relations: -10 }, goTo: 'election_1945', fade: true },
+      { text: "Remain silent", change: { wpb_relations: -10 }, goTo: 'election_1945', fade: true }
     ]
   },
 
@@ -400,22 +402,21 @@ window.PROLOGUE_SCENES = {
   },
 
   communist_faction: {
-    // The PDF gives no date; 1949 / 7th of July is the owner's choice
-    // (made up, not canon).
+    // 1949 / 7th of July is the owner's date, from their PDF (Round 16).
     year: "1949",
     date: "7th of July",
     title: "The rise of the Communist Faction",
     text: [
-      ["Over the years, the PFJP had undergone its own transition. Since 1932 the deepening divide between the economically liberal and pro business Liberal faction ",
+      ["Over the years, the PFJP had undergone its own transition. Since 1932 the deepening divide between the economically liberal and pro business Liberals ",
         { if: 'spirit_richter', text: "headed by you" },
         { if: 'spirit_suheil', text: "headed by Frens Richter" },
-        " and the social democrats who advocated for an expansion of economic benefits and freedoms to all citizens ",
+        " and the Social Democrats who advocated for an expansion of economic benefits and freedoms to all citizens ",
         { if: 'spirit_richter', text: "headed by Manoly Suheil" },
         { if: 'spirit_suheil', text: "headed by you" },
         ". These bickering disagreements between the two factions only grew stronger and stronger, ",
         { if: 'spirit_suheil', text: "eventually leading you to be blackmailed for a time in an attempt to disgrace you and remove your influence, " },
         "however both factions remained united under the promise of reform."],
-      "Additionally, during this period also saw the rise of a very small but notable Communist faction within the party, spearheaded by Denis Stahler. However his rejection of some Malenyevist principles, he had found himself increasingly sidelined by the party executives and denied top candidate positions for his ideology.",
+      "Additionally, during this period also saw the rise of a very small but notable Communist faction within the party, spearheaded by Denis Stahler. Despite his rejection of some Malenyevist principles, he had found himself increasingly sidelined by the party executives and denied top candidate positions for his ideology.",
       "Given his circumstances and his voting potential in a party congress, you decided to…"
     ],
     image: null,
@@ -424,7 +425,7 @@ window.PROLOGUE_SCENES = {
       // shows the message (js/prologue.js → showMessage).
       { text: "Reach out to him and cooperate on some manners",
         blocked: { if: 'spirit_richter', message: [
-          "Excuse me? A bro business libertarian supporting a communist? The only possible way you’d ever have cooperation like that is if both the liberals and communists are misogynists, and Stahler himself is an ideological sellout. ",
+          "Excuse me? A pro business libertarian supporting a communist? The only possible way you’d ever have cooperation like that is if both the liberals and communists are misogynists, and Stahler himself is an ideological sellout. ",
           { bold: "NOT HAPPENING" }, "." ] },
         change: { communist_tolerance: 2, cps_relations: 5, popular_opinion: -1 }, set: ['faction_cooperated'], goTo: 'election_1949', fade: true },
       { text: "Completely ignore his futile attempts",
@@ -437,15 +438,15 @@ window.PROLOGUE_SCENES = {
     date: "6th November",
     title: "The 1949 election",
     text: [
-      "With the upcoming 1949 elections, the PFJP would be required to unite behind a single candidate to ensure victory against Vice President Alphonso and the USP. Despite having their own scandals, Alphonso’s fresh face and liberal promises has attracted many from our voter base towards the USP. We cannot allow the USP to scrape another term from a last minute direction.",
-      "Despite the universal agreement to run Ludwig van Kroos from the Liberal faction as the Presidential candidate, word of his affair with his secretary had been revealed to the rest of the party. Given the potential of winning the Presidency, it was decided any sex scandal in the news was simply not worth it, and during the PFJP congress, he was removed as the Chairman effective immediately.",
+      "With the upcoming 1949 elections, the PFJP would be required to unite behind a single candidate to ensure victory against Vice President Alphonso and the USP. Despite having their own scandals, Alphonso’s fresh face and liberal promises have attracted many from our voter base towards the USP. We cannot allow the USP to scrape another term from a last minute direction.",
+      "Despite the universal agreement to run Ludwig van Kroos from the Liberal faction as the Presidential candidate, word of his affair with his secretary had been revealed to the rest of the party. Given the potential of winning the presidency, it was decided any sex scandal in the news was simply not worth it, and during the PFJP congress, he was removed as the chairman effective immediately.",
       // "(If Richter)"
-      { if: 'spirit_richter', text: "Despite this setback for the Liberal Faction, it was still by far the largest faction in the party. With the obscureness of the communists, having been neglected by all other factions, it was unlikely both the Social Democrats and Communists would unite under a single candidate. This would be proven correct as you submitted your bid for the party leadership. Despite the resulting deadlock in the first round of voting, the inability of the opposing factions to unite behind Manoly Suheil allowed for your ascension to the Chairmanship of the PFJP." },
+      { if: 'spirit_richter', text: "Despite this setback for the Liberal faction, it was still by far the largest faction in the party. With the obscureness of the communists, having been neglected by all other factions, it was unlikely both the Social Democrats and Communists would unite under a single candidate. This would be proven correct as you submitted your bid for the party leadership. Despite the resulting deadlock in the first round of voting, the inability of the opposing factions to unite behind Manoly Suheil allowed for your ascension to the Chairmanship of the PFJP." },
       // "(If Suheil)"
       { if: 'spirit_suheil', text: [
-        "Despite the setback for the Liberal Faction, it was still by far the largest faction in the party. However, both the Social Democrats and Communist factions held a majority of votes within the party. ",
-        { if: ['spirit_suheil', 'faction_cooperated'], text: "With this in mind and previous agreements, you were able to easily secure the necessary votes to ascend to the Chairmanship of the PFJP against Frens Richter." },
-        { if: ['spirit_suheil', 'faction_ignored'], text: "However, the inability to reach any agreement with Stahler beforehand has jeopardised any attempt at cooperation during the leadership elections. With the first round of voting placing Richter in the lead, but lacking the necessary absolute majority to become leader. Surprisingly, Stahler has managed to convince the communist faction to at the very least “tolerate” us, seeing us as the lesser of two evils. Thanks to the tolerations of the communists, you were able to secure the necessary votes to ascend to the Chairmanship of the PFJP against Frens Richter in the second round." }] }
+        "Despite the setback for the Liberal faction, it was still by far the largest faction in the party. However, both the Social Democrats and Communist factions held a majority of votes within the party. ",
+        { if: ['spirit_suheil', 'faction_cooperated'], text: "With this in mind and previous agreements, you were able to easily secure the necessary votes to ascend to the chairmanship of the PFJP against Frens Richter." },
+        { if: ['spirit_suheil', 'faction_ignored'], text: "However, the inability to reach any agreement with Stahler beforehand has jeopardised any attempt at cooperation during the leadership elections. With the first round of voting placing Richter in the lead, but lacking the necessary absolute majority to become leader. Surprisingly, Stahler has managed to convince the communist faction to at the very least “tolerate” us, seeing us as the lesser of two evils. Thanks to the tolerations of the communists, you were able to secure the necessary votes to ascend to the chairmanship of the PFJP against Frens Richter in the second round." }] }
     ],
     image: null,
     choices: [
@@ -455,7 +456,7 @@ window.PROLOGUE_SCENES = {
 
   // The owner's "proceed with this title and dialogue". The PDF gives no new
   // date, so it keeps the 1949 election's (the owner is happy with that).
-  // The end of the prologue: no choices, and the prologue music keeps playing.
+  // The end of the prologue: one choice, and the prologue music keeps playing.
   election_final: {
     year: "1949",
     date: "6th November",
@@ -464,7 +465,10 @@ window.PROLOGUE_SCENES = {
       "Now it was time to face the truth. With the PFJP united behind you, and the USP united behind Alphonso, it was ultimately up to the voter to decide who would govern Sordland for the next four years…"
     ],
     image: null,
-    choices: []
-    // What comes after the prologue: waiting for the owner
+    choices: [
+      // The owner's last prologue choice: it ends the prologue and the game
+      // begins (js/game.js).
+      { text: "The moment of truth…", endPrologue: true }
+    ]
   }
 };

@@ -86,13 +86,6 @@ a {
 #background-video.shown {
   opacity: 1;
 }
-/* Background setting Off: plain background colour. */
-body.no-background .background {
-  background-image: none;
-}
-body.no-background #background-video {
-  display: none;
-}
 /* Skip intro: the real background, blurred and darkened like the logo at
    Stage 4, behind "Click anywhere to begin". The edges blur into black, as the
    opening is always black and dark. */
@@ -233,6 +226,32 @@ header {
 }
 #header-links a:last-child {
   margin-right: 0;
+}
+/* New Game is the last link unless the Skip Prologue link shows after it. */
+#header-links #new-game-link {
+  margin-right: 0;
+}
+/* The owner's temporary Skip Prologue link (js/skip.js): only while the
+   prologue screen shows (and while it fades out with the ending fade).
+   It hangs off the bar's right edge in its own box, so the bar keeps its size
+   and the other links never move when it comes or goes. */
+#header-links #skip-prologue-link {
+  display: none;
+  position: absolute;
+  left: 100%;
+  top: -1px;
+  bottom: -1px;
+  margin: 0 0 0 -1px;   /* shares the bar's right border */
+  padding: 0 0.8em;     /* PLACEHOLDER */
+  align-items: center;
+  white-space: nowrap;
+  background-color: var(--content-bg-colour);
+  border: 1px solid var(--border-colour);
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.2);
+}
+body.prologue-skippable #header-links #skip-prologue-link,
+body.prologue-skip-leaving #header-links #skip-prologue-link {
+  display: flex;
 }
 /* New Game before the game has started: greyed out like the disabled Save button. */
 #header-links a.disabled {
@@ -427,7 +446,8 @@ ul.choices a {
   color: var(--text-colour);
   box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.4);
 }
-.options h3 {
+.options h3,
+.skip h3 {
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -568,7 +588,8 @@ body.dark-mode .overlay input[type="file"]:not(:disabled)::file-selector-button:
  * colours are fixed rather than theme variables, and js/settings.js keeps
  * dark mode on while it shows.
  */
-body.in-prologue {
+body.in-prologue,
+body.in-game {
   overflow: hidden;
 }
 #prologue {
@@ -604,8 +625,8 @@ body.in-prologue {
 /* A blocked choice's message (js/prologue.js, Round 10). Its own box in the
    middle of the window, over the panel and under the top bar: centred in the
    space below the top bar's clear space (--prologue-clear, set on #prologue),
-   so it never overlaps the top bar. Looks like the keyword summary box (the
-   prologue is always dark, so these are its dark colours). */
+   so it never overlaps the top bar. It shares the pop-up look with the
+   keyword summary box (Round 19: the shared rule after "The summary box"). */
 #prologue-message {
   position: fixed;
   top: calc((100vh + var(--prologue-clear)) / 2);
@@ -613,21 +634,16 @@ body.in-prologue {
   transform: translate(-50%, -50%);
   z-index: 2;   /* over the panel and the timeline, inside #prologue */
   box-sizing: border-box;
-  width: 28em;                                  /* PLACEHOLDER */
+  font-size: 1.4em;                             /* the owner asked for larger text; PLACEHOLDER */
+  width: 30em;                                  /* in this box's own em, so it grows with the text; PLACEHOLDER */
   max-width: calc(100vw - 32px);                /* PLACEHOLDER */
   max-height: calc(100vh - var(--prologue-clear) - 32px);
   overflow-y: auto;
-  padding: 0.8em 1em;                           /* PLACEHOLDER */
-  background-color: var(--keyword-box-bg-colour);
-  border: 1px solid var(--keyword-box-border-colour);
-  border-radius: 0;
-  box-shadow: var(--keyword-box-shadow);
-  color: var(--keyword-box-text-colour);
+  /* the same room inside the line as before (1em above and below, 1.3em at the sides) */
+  padding: calc(var(--popup-box-gap) + 1px + 1em) calc(var(--popup-box-gap) + 1px + 1.3em);   /* PLACEHOLDER */
   font-family: "Minion Pro", Georgia, serif;
   font-weight: normal;
   font-style: normal;
-  text-align: left;
-  line-height: 1.45;
 }
 #prologue-message b {
   font-weight: bold;
@@ -693,20 +709,28 @@ body.in-prologue {
   background-position: center;
   background-size: cover;
 }
-/* Shows only when both Background and Event images are On. */
-body.no-background #prologue-picture,
+/* Shows only when Event images is On. */
 body.no-event-images #prologue-picture {
   display: none;
 }
 /* The top bar floats at the top centre over the picture, in its usual tight
    box and at the same height as on the menu (header's 0.6em padding). No black
    strip behind it (the owner removed it). */
-body.in-prologue #header-links {
+body.in-prologue #header-links,
+body.in-game #header-links {   /* the game keeps the top bar in the same place (js/game.js) */
   position: fixed;
   top: 0.6em;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
+}
+/* While the Skip Prologue box hangs off the bar's right edge, the bar moves
+   left by half that box's width (--skip-link-width, measured by
+   js/prologue.js), so the bar and the box together sit in the centre.
+   Outside the prologue the bar is centred on its own as before. */
+body.in-prologue.prologue-skippable #header-links,
+body.in-prologue.prologue-skip-leaving #header-links {
+  transform: translateX(calc(-50% - var(--skip-link-width, 0px) / 2));
 }
 /* --prologue-clear: the top bar's clear space, measured by js/prologue.js.
    Nothing scrolls into it, so the top bar never overlaps any text. */
@@ -969,7 +993,7 @@ body.in-prologue #header-links {
  * Keywords (js/keywords.js, guide/keywords.md). Based on GtS's hover summaries
  * and base game: .tooltip-text (out/html/game.css). Green, gold on hover, a
  * dotted underline, no tint. Light mode stays the light link colour on hover.
- * A keyword with its own colour sets --keyword-colour / --keyword-hover-colour.
+ * A keyword that is already coloured: see .keyword[data-coloured] below.
  */
 .keyword {
   color: var(--keyword-colour, var(--link-colour));
@@ -984,45 +1008,42 @@ body.in-prologue #header-links {
 body.dark-mode .keyword:hover {
   color: var(--keyword-hover-colour, var(--button-hover-text-colour));
 }
-/* The summary box (copies GtS). Sizes are PLACEHOLDER. */
-:root {
-  --keyword-box-bg-colour: #ffffff;
-  --keyword-box-border-colour: #999999;
-  --keyword-box-text-colour: #431;
-  --keyword-box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.25);
-}
-body.dark-mode {
-  --keyword-box-bg-colour: #1d2021;
-  --keyword-box-border-colour: #706a56;
-  --keyword-box-text-colour: #c3c0a4;
-  --keyword-box-shadow: 2px 3px 12px rgba(0, 0, 0, 0.6);
-}
+/* The summary box (copies GtS; its look is the owner's picture, Round 19). */
 #keyword-box {
   position: fixed;
   z-index: 100;            /* above everything, the top bar included */
   box-sizing: border-box;
   width: max-content;
-  max-width: min(23em, calc(100vw - 16px));
-  padding: 0.6em;
-  background-color: var(--keyword-box-bg-colour);
-  border: 1px solid var(--keyword-box-border-colour);
-  border-radius: 0;
-  box-shadow: var(--keyword-box-shadow);
-  color: var(--keyword-box-text-colour);
+  max-width: min(17em, calc(100vw - 16px));            /* PLACEHOLDER */
+  padding: calc(var(--popup-box-gap) + 1px + 0.6em);   /* the gap, the inner line, then the room inside it */
   font-family: "Minion Pro", Georgia, serif;
   font-weight: normal;
   font-style: normal;
-  text-align: left;
-  line-height: 1.45;
   pointer-events: none;
 }
-
-/* Animations setting Off: no fades or blur transition. settings.js only adds
-   this class once the opening has finished, so the opening always animates. */
-body.no-animations *,
-body.no-animations *::before,
-body.no-animations *::after {
-  transition: none !important;
+/* The pop-up boxes, Round 19 (the owner's picture; guide/tasks/round-19.md): the keyword summary box
+   and the Richter message share this look. Sizes are PLACEHOLDER. */
+:root {
+  --popup-box-edge-colour: #f3e0a4;   /* the pale gold outer border */
+  --popup-box-line-colour: #706a56;   /* the thin inner line (the prologue panel's colour) */
+  --popup-box-bg-colour:   #080706;
+  --popup-box-text-colour: #afadad;
+  --popup-box-shadow:      2px 3px 12px rgba(0, 0, 0, 0.6);
+  --popup-box-gap:         6px;       /* between the outer border and the inner line */
+}
+#keyword-box,
+#prologue-message {
+  background-color: var(--popup-box-bg-colour);
+  border: 2px solid var(--popup-box-edge-colour);
+  border-radius: 0;
+  /* the thin inner line: an outline pulled inside the border (2px border + the gap + its own 1px),
+     so it never scrolls with the text and needs no extra element */
+  outline: 1px solid var(--popup-box-line-colour);
+  outline-offset: calc(-2px - var(--popup-box-gap) - 1px);
+  box-shadow: var(--popup-box-shadow);
+  color: var(--popup-box-text-colour);
+  text-align: center;
+  line-height: 1.3;
 }
 
 /* Mobile. Based on base game: @media screen and (max-width: 560px) */
@@ -1065,4 +1086,1123 @@ body.no-animations *::after {
     width: 64px;
     height: 64px;
   }
+}
+
+/*
+ * The game's screen (js/game.js), after the prologue (Round 13,
+ * guide/game-screen.md). The Sordland map, always dark, under the prologue
+ * (earlier in the page) and under the top bar. The Intro UI's #content box is
+ * moved into #game-centre, centred and just under the top bar.
+ */
+:root {
+  /* The owner's "roots" column on the left (the side panel's): the box is
+     sized so it never reaches into it. 26vw, or less when the box's 36em
+     minimum width (39.6rem: its text is 1.1em) leaves less room (Round 20),
+     so the box looks the same and the panel never overlaps it. */
+  --roots-width: min(26vw, calc((100vw - 39.6rem) / 2));   /* PLACEHOLDER: 26vw */
+}
+@media (max-width: 900px) {
+  :root {
+    --roots-width: 0px;
+  }
+}
+#game-screen {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  /* The map, as given (no dimming). */
+  background: #000000 url(../assets/img/game_background.png) center / cover no-repeat;
+  overflow-y: auto;
+}
+#game-centre {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* Just under the top bar; a 16px gutter at the sides. PLACEHOLDER */
+  padding: 4.5rem 16px 2em 16px;
+}
+@media (max-width: 1100px) {
+  #game-centre {
+    padding-top: 7.5rem;   /* PLACEHOLDER: so the status bar never covers the box */
+  }
+}
+/* The same size as on the menu: 540px of text plus its padding and border. */
+#game-centre #content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(540px + 3em + 2px);
+  margin: 0 auto;
+}
+
+/*
+ * The game's event box (Suzerain's format, guide/game-screen.md): the
+ * parchment panel, the bold title with its rule, centred text and DSD's
+ * button recoloured for parchment. Always this colour, in both colour schemes.
+ * Only while the box is on the game screen (class game-box, js/game.js).
+ */
+:root {
+  --game-box-bg-colour: #d1c5a8;          /* sampled from the Suzerain picture */
+  --game-box-edge-colour: #9a8d6e;        /* PLACEHOLDER: a thin darker edge */
+  --game-box-text-colour: #000000;
+  --game-box-link-colour: #3a7585;        /* the Suzerain link teal */
+  --game-box-link-dark-colour: #1f4a57;   /* PLACEHOLDER */
+  --game-box-hover-bg: rgba(58, 117, 133, 0.14);     /* PLACEHOLDER */
+  --game-box-pressed-bg: rgba(58, 117, 133, 0.24);   /* PLACEHOLDER */
+  --game-box-text-size: 0.95em;           /* PLACEHOLDER: the event paragraph (Round 14) */
+}
+/* #game-centre in the selector so it outranks the menu-sized rule above. */
+body.in-game #game-centre #content.game-box {
+  /* Wider than the menu's box, never into the roots column, centred. */
+  width: calc(100vw - 2 * var(--roots-width));
+  min-width: min(36em, 100%);                     /* PLACEHOLDER: 36em */
+  max-width: min(62em, calc(100vw - 2rem));       /* PLACEHOLDER */
+  margin: 0 auto 2em auto;
+  padding: 2.2em 3em 2.6em 3em;                   /* PLACEHOLDER */
+  background-color: var(--game-box-bg-colour);
+  border: 1px solid var(--game-box-edge-colour);
+  border-radius: 0.4em;                           /* PLACEHOLDER */
+  box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.5);     /* PLACEHOLDER */
+  color: var(--game-box-text-colour);
+  text-align: center;
+}
+@media (max-width: 600px) {
+  body.in-game #content.game-box {
+    padding: 1.5em 1.2em 1.8em 1.2em;   /* PLACEHOLDER */
+  }
+}
+/* The small label above the title (Suzerain's "HOLSORD"): hidden when empty. */
+body.in-game #content.game-box .event-label {
+  margin: 0 0 0.4em 0;
+  font-size: 0.85em;            /* PLACEHOLDER */
+  font-variant: small-caps;
+  letter-spacing: 0.08em;       /* PLACEHOLDER */
+}
+body.in-game #content.game-box .event-label:empty {
+  display: none;
+}
+/* The title: bold serif, as written, centred, with a full-width rule under it. */
+body.in-game #content.game-box h1 {
+  margin: 0 0 0.9em 0;          /* PLACEHOLDER */
+  padding-bottom: 0.35em;       /* PLACEHOLDER */
+  border-bottom: 2px solid #000000;
+  font-size: 2.1em;             /* PLACEHOLDER */
+  font-weight: bold;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: center;
+  color: var(--game-box-text-colour);
+}
+body.in-game #content.game-box p {
+  font-size: var(--game-box-text-size);
+  line-height: 1.6;             /* PLACEHOLDER */
+  text-align: center;
+  color: var(--game-box-text-colour);
+}
+/* The button: based on DSD's (a full-width box, thin border, centred text,
+   a tint on hover), recoloured for parchment. */
+body.in-game #content.game-box ul.choices {
+  border-color: #000000;
+}
+body.in-game #content.game-box ul.choices li {
+  border-bottom-color: #000000;
+  padding: 0.6em;               /* PLACEHOLDER */
+}
+body.in-game #content.game-box ul.choices li a {
+  color: var(--game-box-link-colour);
+}
+/* A choice's small print (Round 30). Based on base game: ul.choices li div.subtitle. */
+body.in-game #content.game-box ul.choices li div.subtitle {
+  font-style: italic;
+  font-size: 0.85em;
+  color: var(--game-box-text-colour);
+  text-align: center;
+}
+body.in-game #content.game-box ul.choices li:hover {
+  background-color: var(--game-box-hover-bg);
+}
+body.in-game #content.game-box ul.choices li:hover a {
+  color: var(--game-box-link-dark-colour);
+}
+body.in-game #content.game-box ul.choices li:active {
+  background-color: var(--game-box-pressed-bg);
+}
+body.in-game #content.game-box ul.choices li:active a {
+  color: var(--game-box-link-dark-colour);
+}
+/* Keywords on parchment: the teal, darker on hover (green and gold can't be
+   read here). Party names keep their own colours. */
+body.in-game #content.game-box .keyword {
+  color: var(--game-box-link-colour);
+}
+body.in-game #content.game-box .keyword:hover {
+  color: var(--game-box-link-dark-colour);
+}
+/* Keywords that are already coloured (a party name in the glossary, or a
+   keyword with its own colour): they keep their colour and go a slightly
+   lighter version of it on hover, underline included (the owner's rule,
+   Round 15). Never green, gold or teal. js/keywords.js sets --keyword-colour
+   and data-coloured; an entry's own hoverColour is set inline and wins.
+   Written to beat every rule above: the default, the gold hover and the
+   game box's teal (whose selectors start with an id). */
+.keyword[data-coloured] {
+  --keyword-hover-colour: color-mix(in srgb, var(--keyword-colour) 80%, white);   /* PLACEHOLDER: how much lighter */
+}
+.keyword[data-coloured],
+body.dark-mode .keyword[data-coloured],
+body.in-game #content.game-box .keyword[data-coloured] {
+  color: var(--keyword-colour);
+}
+.keyword[data-coloured]:hover,
+body.dark-mode .keyword[data-coloured]:hover,
+body.in-game #content.game-box .keyword[data-coloured]:hover {
+  color: var(--keyword-hover-colour);
+}
+/* Hover words Off (Options, Round 15; js/settings.js adds no-hover-words):
+   keywords look like ordinary text, on hover too. A keyword that is a party
+   name shows just its party colour, like a plain party name. !important so
+   it beats every keyword rule above, the game box's id-based ones and the
+   :hover ones included. */
+body.no-hover-words .keyword,
+body.no-hover-words .keyword:hover {
+  color: inherit !important;
+  text-decoration: none !important;
+  transition: none !important;
+}
+body.no-hover-words .keyword[data-party],
+body.no-hover-words .keyword[data-party]:hover {
+  color: var(--keyword-colour) !important;
+}
+/* The results inside the box: the heading in black, everything centred. */
+body.in-game #content.game-box h2.results-heading {
+  color: var(--game-box-text-colour);
+}
+/* ---- The main screen (Round 31, guide/main-screen.md) ----
+   Based on base game: out/html/game.css → .deck, .hand, a.card; laid out
+   like DSD's main screen (date, news, decks, hand). */
+body.in-game #content.game-box h2.news-heading {
+  margin: 1em 0 0.3em 0;         /* PLACEHOLDER */
+  font-size: 1em;                /* PLACEHOLDER */
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--game-box-text-colour);
+}
+body.in-game #content.game-box hr.main-rule {
+  margin: 1.4em 0 0.6em 0;       /* PLACEHOLDER */
+  border: none;
+  border-top: 1px solid var(--game-box-edge-colour);
+}
+body.in-game #content.game-box p.main-instruction {
+  margin: 0 0 0.8em 0;
+  font-style: italic;
+}
+body.in-game #content.game-box .deck-row,
+body.in-game #content.game-box .hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8em;                    /* PLACEHOLDER */
+}
+/* Four slots in a row, or 2 × 2 when the box is too narrow. */
+body.in-game #content.game-box .hand-row {
+  display: grid;
+  grid-template-columns: repeat(4, 7em);
+}
+@media (max-width: 760px) {
+  body.in-game #content.game-box .hand-row {
+    grid-template-columns: repeat(2, 7em);
+  }
+}
+/* A deck tile or a card: about 7em × 9em, a thin dark border. */
+body.in-game #content.game-box .card-tile,
+body.in-game #content.game-box .card-slot {
+  box-sizing: border-box;
+  width: 7em;
+  height: 9em;
+  border-radius: 0.3em;          /* PLACEHOLDER */
+}
+body.in-game #content.game-box .card-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.35em;
+  border: 1px solid #000000;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.12);   /* PLACEHOLDER */
+  color: var(--game-box-text-colour);
+  font: inherit;
+  cursor: pointer;
+}
+body.in-game #content.game-box .card-tile:hover {
+  background-color: var(--game-box-hover-bg);
+}
+body.in-game #content.game-box .card-tile:active {
+  background-color: var(--game-box-pressed-bg);
+}
+body.in-game #content.game-box .card-tile:disabled {
+  opacity: 0.4;                  /* PLACEHOLDER */
+  cursor: default;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+/* Where the picture will go. */
+body.in-game #content.game-box .card-picture {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--game-box-edge-colour);
+  font-size: 0.8em;
+  color: #555555;                /* PLACEHOLDER */
+}
+body.in-game #content.game-box .card-name {
+  margin-top: 0.35em;
+  font-size: 0.85em;             /* PLACEHOLDER */
+  line-height: 1.2;
+  min-height: 2.4em;             /* two lines, so every picture is the same size */
+  overflow-wrap: anywhere;       /* a long word wraps inside the card */
+  font-weight: bold;
+  color: var(--game-box-link-colour);
+}
+/* An empty hand slot: a faint dashed box. */
+body.in-game #content.game-box .card-slot {
+  border: 1px dashed rgba(0, 0, 0, 0.3);   /* PLACEHOLDER */
+}
+body.in-game #content.game-box table.results-table {
+  margin-left: auto;
+  margin-right: auto;
+}
+body.in-game #content.game-box table.results-table td {
+  text-align: center;
+}
+
+/*
+ * The results table's layout (Round 14, guide/game-screen.md): lines, not
+ * colours. Replaces the base game's border-spacing: 0.5em. The table is a
+ * block as wide as its contents, so in a narrow window it scrolls sideways
+ * inside the box instead of being cut off.
+ */
+body.in-game #content.game-box table.results-table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 2px solid #000;
+}
+body.in-game #content.game-box table.results-table td {
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  padding: 0.45em 0.9em;   /* PLACEHOLDER */
+}
+/* The Party column lines up on the left: the boxes in one line, the names in another. */
+body.in-game #content.game-box table.results-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+  border-right: 2px solid #000;
+}
+/* The vote change column: a heavier line, so the table reads Party | Votes | Seats. */
+body.in-game #content.game-box table.results-table td:nth-child(3) {
+  border-right: 2px solid #000;
+}
+/* The header row: a heavier line under it, small spaced capitals. */
+body.in-game #content.game-box table.results-table tr:first-child td {
+  border-bottom: 2px solid #000;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85em;
+  font-weight: normal;
+}
+
+/*
+ * The top-left bar (Rounds 18, 20 and 21, js/hud.js, js/panel.js,
+ * guide/side-panel.md): the Sordland crest is a button inside the bar's left
+ * end, and the side panel's tabs sit on two rows in the dark bar. The bar runs
+ * from the panel's left edge to its right edge, and the panel hangs straight
+ * under it, centred in the left column. Sizes are PLACEHOLDER.
+ */
+:root {
+  --hud-cream: #e8e0d0;
+  /* The geometry shared by the bar and the side panel (all PLACEHOLDER). */
+  --panel-width:  min(calc(var(--roots-width) - 1rem), 24rem);   /* the box (which starts at --roots-width) is never reached */
+  --roots-gap:    calc((var(--roots-width) - var(--panel-width)) / 2);   /* the same space on each side of the panel (Round 20) */
+  --crest-size:   5.5rem;                                        /* the crest's width */
+  --crest-pad:    0.3rem;                                        /* Round 21: room above and below the crest, inside the bar */
+  --crest-left:   0.4rem;                                        /* Round 21: room to the left of the crest, inside the bar */
+  --bar-height:   calc(var(--crest-size) + 2 * var(--crest-pad));   /* Round 21: 6.1rem (it was 5.5rem) */
+  --bar-top:      0.5rem;
+  --panel-top:    calc(var(--bar-top) + var(--bar-height));      /* the panel starts where the bar ends: no gap */
+  --panel-bottom: calc(var(--portrait-height) + 3rem);           /* clear of the leader's portrait (its height since Round 31) */
+  --roots-slide-ms: 450ms;
+  --panel-edge-colour: #706a56;                                  /* the prologue panel's edge */
+  /* The tabs: their size, and the padding that sets each row's height. */
+  --tab-pad-y: 0.4rem;
+  --tab-pad-x: 0.7rem;
+  --tab-row-gap: 0.15rem;
+}
+/* Its left edge is the panel's left edge (Round 21). */
+#hud {
+  position: fixed;
+  top: var(--bar-top);
+  left: var(--roots-gap);
+  z-index: 2;             /* above the side panel, which slides in behind the bar */
+  pointer-events: none;   /* only the crest and the bar take clicks */
+  font-family: "Open Sans", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+/* The crest: the button that hides and shows the bar and the panel. It sits
+   inside the bar's left end and never moves. */
+#hud-crest-button {
+  position: absolute;
+  left: var(--crest-left);
+  top: var(--crest-pad);
+  z-index: 1;             /* over the bar, which slides away behind it */
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#hud-crest-button:hover {
+  filter: brightness(1.15);
+}
+#hud-crest-button:focus-visible {
+  outline: 2px solid var(--hud-cream);
+  outline-offset: 2px;
+}
+#hud-crest-button:disabled {
+  cursor: default;
+  pointer-events: none;   /* nothing to hide before the first results */
+  filter: none;
+}
+#hud-crest {
+  width: var(--crest-size);
+  height: auto;
+  display: block;
+}
+/* The clip is exactly the bar's box. Its left edge is the panel's left edge
+   (the owner, Round 21: "end it where the root box ends vertically"), so the
+   bar sliding away is cut off there and never goes further left. */
+#hud-bar-clip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--panel-width);
+  height: var(--bar-height);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The same left and right edges as the panel. The panel's top colour and
+   edge, so the two read as one shape. */
+#hud-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: var(--panel-width);
+  height: var(--bar-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0.9rem 0 calc(var(--crest-left) + var(--crest-size) + 0.4rem);   /* room for the crest */
+  background-color: rgba(2, 2, 2, 0.97);
+  border: 1px solid var(--panel-edge-colour);
+  border-bottom: none;
+  border-radius: 0.9rem 0.9rem 0 0;   /* the bottom corners join the panel */
+  pointer-events: auto;
+  /* Showing: the bar moves first, straight away. */
+  transform: none;
+  visibility: visible;
+  transition: opacity 1s ease, transform var(--roots-slide-ms) ease, visibility 0s linear 0s;
+}
+body.roots-collapsed #hud-bar {
+  /* Hiding: the bar waits for the panel, then slides left behind the crest,
+     its own width and a little more, so nothing of it is left in the clip. */
+  transform: translateX(calc(-100% - 2px));
+  visibility: hidden;
+  transition: opacity 1s ease, transform var(--roots-slide-ms) ease var(--roots-slide-ms),
+              visibility 0s linear calc(var(--roots-slide-ms) * 2);
+}
+/* Before the first results there is no bar (js/panel.js). */
+#hud-bar.panel-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The tabs, in the bar, on two rows (js/panel.js, Round 20). */
+#side-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tab-row-gap);
+}
+#side-tabs .tab-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 0.15rem;
+}
+#side-tabs .panel-tab {
+  flex: none;
+  padding: var(--tab-pad-y) var(--tab-pad-x);
+  border: none;
+  border-radius: 0.4rem;
+  background: none;
+  font-family: inherit;
+  font-size: var(--panel-tab-size);
+  line-height: 1.25;
+  color: var(--hud-cream);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#side-tabs .panel-tab.active {
+  background-color: #282828;
+  font-weight: bold;
+}
+#side-tabs .panel-tab:hover {
+  background-color: var(--button-hover-bg-colour);
+  color: var(--button-hover-text-colour);
+}
+#side-tabs .panel-tab:active {
+  background-color: var(--button-pressed-bg-colour);
+  color: var(--button-pressed-text-colour);
+}
+/* Narrow windows (Rounds 20 and 21, measured in Chrome): the tabs shrink with
+   the column (never under 0.8rem) so row 1 always fits with room to spare. */
+:root {
+  --panel-tab-size: clamp(0.8rem, 5.3vw - 54px, 1rem);   /* PLACEHOLDER */
+}
+@media (max-width: 1400px) {
+  :root {
+    --tab-pad-x: 0.4rem;                                  /* PLACEHOLDER */
+  }
+}
+/* At 1236 px and below row 1 can't fit even at 0.8rem (and under 900 px the
+   box needs the room): no bar and no panel; the crest is just a picture.
+   Round 28: row 2 (Polls, Situations, Debug) is about 6 px wider than row 1,
+   so the bar hides at 1254 px and below (measured in Chrome: from 1255 px a
+   bold Situations keeps about 0.4rem to spare). */
+@media (max-width: 1254px) {
+  #hud-bar-clip,
+  #side-panel-clip {
+    display: none;
+  }
+  #hud-crest-button {
+    pointer-events: none;
+  }
+}
+
+
+/* The leader's portrait at the bottom left (js/hud.js). PLACEHOLDER sizes.
+   Round 31: twice as wide, the picture on the left and the advisor part
+   (dark like the side panel) on the right, the same size, 0.7rem apart. */
+:root {
+  /* The picture's height: from 1255 px up the two parts shrink together to
+     fit the left column (2.6rem: the padding, the gap and the borders). */
+  --portrait-height: min(22vh, 15rem, calc((var(--roots-width) - 2.6rem) * 0.58));
+  --portrait-width: calc(var(--portrait-height) * 500 / 580);   /* the picture's proportions (500 × 580) */
+}
+#leader-portrait {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 0.7rem;
+  padding: 0.7rem;
+  background-color: #080808;
+  pointer-events: none;
+}
+#leader-portrait[hidden] {
+  display: none;
+}
+#leader-portrait img {
+  display: block;
+  height: var(--portrait-height);
+  width: auto;
+  border: 2px solid #707070;
+}
+#advisor-part {
+  box-sizing: border-box;
+  width: calc(var(--portrait-width) + 4px);
+  height: calc(var(--portrait-height) + 4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.4rem;
+  background-image: var(--panel-bg-image);
+  border: 1px solid var(--panel-edge-colour);
+  border-radius: 0.3rem;            /* PLACEHOLDER */
+  font-size: clamp(0.75rem, calc(var(--portrait-height) / 11), 1rem);   /* PLACEHOLDER: fits the five rows */
+  pointer-events: auto;
+}
+#advisor-action {
+  padding: 0.25em 0.3em;
+  border: 1px solid var(--border-colour);
+  border-radius: 0.3rem;
+  background: none;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: bold;
+  line-height: 1.2;
+  color: var(--link-colour);        /* green, as the side panel */
+  cursor: pointer;
+}
+#advisor-action:hover:not(:disabled) {
+  background-color: var(--button-hover-bg-colour);
+  color: var(--button-hover-text-colour);   /* the yellow hover */
+}
+#advisor-action:active:not(:disabled) {
+  background-color: var(--button-pressed-bg-colour);
+  color: var(--button-pressed-text-colour);
+}
+#advisor-action:disabled {
+  opacity: 0.45;                    /* PLACEHOLDER */
+  cursor: default;
+}
+#advisor-values {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding-top: 0.2em;
+}
+.advisor-value {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-left: 0.3em;
+  color: var(--heading-colour);     /* beige, as the panel's values */
+  cursor: default;
+}
+.advisor-value svg {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+}
+/* Event images Off hides only the picture (Round 31), not the box. */
+body.no-event-images #leader-portrait img {
+  display: none;
+}
+/* 901 to 1254 px (the side panel is hidden): no picture, only the advisor
+   part, no wider than the column, the values in a 2 × 2 grid. */
+@media (max-width: 1254px) {
+  #leader-portrait img {
+    display: none;
+  }
+  #advisor-part {
+    width: auto;
+    height: auto;
+    max-width: calc(var(--roots-width) - 1.4rem);
+    font-size: 0.9rem;              /* PLACEHOLDER */
+  }
+  #advisor-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35em 0.6em;
+    padding-top: 0.5em;
+  }
+}
+/* A narrow window (the box needs the room): no portrait box at all. */
+@media (max-width: 900px) {
+  #leader-portrait {
+    display: none !important;
+  }
+}
+
+/*
+ * Skip Prologue popup: the owner's temporary feature (js/skip.js).
+ * Built like the Options box. Only shown during the prologue, which is always dark.
+ */
+.skip .overlay_top {
+  max-height: calc(100vh - 140px);   /* PLACEHOLDER */
+  overflow-y: auto;
+  margin-top: 70px;                  /* PLACEHOLDER */
+}
+.skip-group {
+  margin: 0 0 1em 0;                 /* PLACEHOLDER */
+  padding-top: 0.6em;                /* PLACEHOLDER */
+  border-top: 1px solid var(--border-colour);
+}
+.skip-group h4 {
+  margin: 0 0 0.4em 0;               /* PLACEHOLDER */
+  font-weight: normal;
+  font-size: 0.95em;                 /* PLACEHOLDER */
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--heading-colour);
+}
+.skip-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.15em 0.3em;             /* PLACEHOLDER */
+  cursor: pointer;
+}
+.skip-option input[type="radio"] {
+  accent-color: var(--button-hover-text-colour);
+  flex: none;
+}
+/* The picked option, in the gold colour. */
+.skip-option.selected {
+  color: var(--button-hover-text-colour);
+}
+/* An option the prologue wouldn't allow here (Richter cooperating with the
+   Communist Faction): greyed and un-pickable. Clicking it shows the owner's message. */
+.skip-option.blocked {
+  opacity: 0.4;
+  cursor: default;
+}
+.skip-option.blocked input[type="radio"] {
+  pointer-events: none;   /* so the click reaches the row and shows the message */
+}
+.skip-note {
+  margin: 0.3em 0 0 1.8em;           /* PLACEHOLDER */
+  font-size: 0.85em;                 /* PLACEHOLDER */
+  color: var(--muted-text-colour);
+}
+
+/*
+ * The election results (js/game.js). Based on base game: out/html/game.css →
+ * .box, table and .seat.* (one colour per party, used by both the hemicycle's
+ * seats and the table's boxes).
+ */
+:root {
+  /* The owner's party colours (guide/parties.md). Used as given. */
+  --party-nfp:  #73451f;
+  --party-usp:  #4f2845;
+  --party-pfjp: #3db8f0;
+  --party-cps:  #a32635;
+  --party-wpb:  #bf9200;
+  --party-bfp:     #e5b023;   /* Round 17 */
+  --party-swfp:    #eb7e35;
+  --party-slp:     #1c5772;
+  --party-zvp:     #e471c6;
+  --party-nsdaaap: #7d7d7d;
+  --party-ind:  #d4d4d4;   /* Round 20 */
+}
+/* Party names in text (js/parties.js, js/keywords.js): only the colour
+   changes, never the weight, size or underline. Not a keyword: no hover change. */
+.party-name.nfp  { color: var(--party-nfp); }
+.party-name.usp  { color: var(--party-usp); }
+.party-name.pfjp { color: var(--party-pfjp); }
+.party-name.cps  { color: var(--party-cps); }
+.party-name.wpb  { color: var(--party-wpb); }
+.party-name.bfp     { color: var(--party-bfp); }
+.party-name.swfp    { color: var(--party-swfp); }
+.party-name.slp     { color: var(--party-slp); }
+.party-name.zvp     { color: var(--party-zvp); }
+.party-name.nsdaaap { color: var(--party-nsdaaap); }
+/* The owner, Round 30. The dark outline lets the grey read on parchment. */
+.party-name.independents {
+  color: var(--party-ind);
+  text-shadow: -1px 0 #4a4a4a, 1px 0 #4a4a4a, 0 -1px #4a4a4a, 0 1px #4a4a4a;   /* PLACEHOLDER */
+}
+.seat.pfjp { fill: var(--party-pfjp); }
+.seat.usp  { fill: var(--party-usp); }
+.seat.nfp  { fill: var(--party-nfp); }
+.seat.wpb  { fill: var(--party-wpb); }
+.seat.cps  { fill: var(--party-cps); }
+.seat.ind  { fill: var(--party-ind); }
+.seat.bfp     { fill: var(--party-bfp); }
+.seat.swfp    { fill: var(--party-swfp); }
+.seat.slp     { fill: var(--party-slp); }
+.seat.zvp     { fill: var(--party-zvp); }
+.seat.nsdaaap { fill: var(--party-nsdaaap); }
+/* The player's party: outlined, as in the base game. */
+.seat.pfjp {
+  stroke: #000;
+  stroke-width: 2px;   /* PLACEHOLDER (the base game's is 1.5px) */
+}
+.box.pfjp { background-color: var(--party-pfjp); }
+.box.usp  { background-color: var(--party-usp); }
+.box.nfp  { background-color: var(--party-nfp); }
+.box.wpb  { background-color: var(--party-wpb); }
+.box.cps  { background-color: var(--party-cps); }
+.box.ind  { background-color: var(--party-ind); }
+.box.bfp     { background-color: var(--party-bfp); }
+.box.swfp    { background-color: var(--party-swfp); }
+.box.slp     { background-color: var(--party-slp); }
+.box.zvp     { background-color: var(--party-zvp); }
+.box.nsdaaap { background-color: var(--party-nsdaaap); }
+/* Based on base game: .box (a 1em coloured square) */
+.box {
+  display: inline-block;
+  height: 1em;
+  width: 1em;
+  vertical-align: middle;
+}
+/* The base game outlines the player's party's box. */
+.box.pfjp {
+  outline: 2px solid #000;
+}
+/* "Election results": centred, capitals, smaller than the page heading. */
+#content h2.results-heading {
+  margin: 1.5em 0 0.8em 0;   /* PLACEHOLDER */
+  font-size: 1.1em;          /* PLACEHOLDER */
+  font-weight: normal;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--heading-colour);
+}
+/* The hemicycle: the base game's hemicycle svg. */
+#gna {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+}
+/* Based on base game: table { border-spacing: 0.5em } */
+#content table.results-table {
+  border-spacing: 0.5em;
+  margin-top: 1em;           /* PLACEHOLDER */
+}
+#content table.results-table tr.player-party td {
+  font-weight: bold;
+}
+/* DSD's change arrows and equals sign: about 1em square, on the text's line. */
+#content table.results-table img.change-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;   /* PLACEHOLDER */
+}
+
+/*
+ * The side panel in the roots column (Round 17, changed by Round 18,
+ * js/panel.js, guide/side-panel.md). Based on base game: #stats_sidebar
+ * (out/html/game.css), as DSD shows it, dark like the prologue's panel.
+ * Never an area of text: no keywords here.
+ */
+:root {
+  --panel-bg-image: linear-gradient(to bottom,
+    rgba(2, 2, 2, 0.97) 0%,
+    rgba(8, 7, 5, 0.85) 50%,
+    rgba(8, 7, 5, 0.9) 100%);    /* copied from #prologue-panel */
+  --panel-text-size: 1.1rem;      /* PLACEHOLDER */
+  --panel-heading-size: 1.5rem;   /* PLACEHOLDER: the owner: "much bigger" */
+}
+#side-panel {
+  /* Round 20: the owner's green text, the thinner outline and the dimmed not-formed lines. */
+  --panel-text-colour: var(--link-colour);
+  --panel-bold-stroke: 0.5px;        /* PLACEHOLDER: the owner, Round 21: "Bold the parties with the white outline" (already bold: a same-colour stroke) */
+  /* The outline reads as 0.5px (the owner, Round 20): half the stroke is added, because the stroke grows each letter. */
+  --panel-outline-width: calc(0.5px + var(--panel-bold-stroke) / 2);
+  --panel-subheading-size: 1.2rem;   /* PLACEHOLDER: smaller than the headings' 1.5rem (Round 21) */
+  --panel-unformed-opacity: 0.6;     /* PLACEHOLDER: the owner: "less than 100%" */
+  --panel-rule-opacity: 0.5;         /* PLACEHOLDER: the line under each title (Round 22): "not at 100% opacity" */
+  --panel-rule-minor-width: 40%;     /* PLACEHOLDER: the shorter line under the small titles (Round 22) */
+}
+/* The clip's top edge is the bar's bottom edge, so the panel slides up into
+   the bar. Centred in the left column (Round 20). */
+#side-panel-clip {
+  position: fixed;
+  left: var(--roots-gap);
+  width: var(--panel-width);
+  top: var(--panel-top);
+  bottom: var(--panel-bottom);
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#side-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* The prologue panel's look (#prologue-panel), the owner's "same as the prologue".
+     No top edge and a square top-right corner: it continues the bar. */
+  background-image: var(--panel-bg-image);
+  border: 1px solid var(--panel-edge-colour);
+  border-top: none;
+  border-radius: 0 0 0.4rem 0.4rem;               /* PLACEHOLDER */
+  color: var(--panel-text-colour);
+  font-size: var(--panel-text-size);
+  line-height: 1.35;
+  overflow: hidden;
+  pointer-events: auto;
+  opacity: 1;
+  /* Showing: the panel waits for the bar, then slides down. */
+  transform: none;
+  visibility: visible;
+  transition: opacity 1s ease, transform var(--roots-slide-ms) ease var(--roots-slide-ms),
+              visibility 0s linear var(--roots-slide-ms);
+}
+body.roots-collapsed #side-panel {
+  /* Hiding: the panel moves first, up behind the bar. */
+  transform: translateY(calc(-100% - 4rem));
+  visibility: hidden;
+  transition: opacity 1s ease, transform var(--roots-slide-ms) ease,
+              visibility 0s linear var(--roots-slide-ms);
+}
+#side-panel.panel-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The body scrolls when the text is taller than the panel; the page behind doesn't. */
+#side-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #706a56 transparent;
+  padding: 0.6rem 0.9rem 0.8rem 0.9rem;           /* PLACEHOLDER */
+}
+#side-body::-webkit-scrollbar {
+  width: 6px;
+}
+#side-body::-webkit-scrollbar-thumb {
+  background-color: #706a56;
+  border-radius: 3px;
+}
+#side-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+#side-body .panel-heading {
+  margin: 1em 0 0.6em 0;
+  font-size: var(--panel-heading-size);
+  font-weight: normal;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--heading-colour);
+  overflow-wrap: break-word;
+}
+/* The GNA composition's own small title (the owner, Round 21): the headings'
+   colour, centred, no capitals and no wide spacing. */
+#side-body .panel-subheading {
+  margin: 0.9em 0 0.4em 0;
+  font-size: var(--panel-subheading-size);
+  font-weight: normal;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--heading-colour);
+}
+/* A faint line under every title in the roots box (the owner, Round 22: "a
+   horizontal line added under every title (even the minor ones), not at 100%
+   opacity, using the same colour as the titles"). A pseudo-element, so only
+   the line fades; currentColor, so it is the title's own colour. Long under
+   the big headings, shorter under the small titles. Not in the top bar. */
+#side-body .panel-heading::after,
+#side-body .panel-subheading::after,
+#side-body .panel-dropbox-title::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0.4em auto 0;               /* centred, a little under the words */
+  background: currentColor;
+  opacity: var(--panel-rule-opacity);
+}
+#side-body .panel-subheading::after,
+#side-body .panel-dropbox-title::after {
+  width: var(--panel-rule-minor-width);
+}
+/* GNA composition's line is full length like the rest (the owner, after Round 29). */
+#side-body .panel-subheading.panel-rule-full::after { width: 100%; }
+/* What comes after a label's colon is beige, the titles' colour (the owner,
+   Round 24); labels stay green and party names keep their colours. */
+#side-body .panel-value { color: var(--heading-colour); }
+/* Not unlocked yet (the owner, Round 25): a see-through cover over the
+   block, with the words "This has not been unlocked". */
+#side-panel { --panel-lock-colour: rgba(8, 7, 5, 0.75); }   /* PLACEHOLDER: the owner: "low opacity" */
+#side-body .panel-locked { position: relative; margin: 0 0 0.6em 0; }
+#side-body .panel-locked-content .panel-line:last-child { margin-bottom: 0; }
+#side-body .panel-locked-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5em;
+  text-align: center;
+  color: var(--heading-colour);
+  background: var(--panel-lock-colour);
+  border: 1px solid #706a56;
+  border-radius: 0.35rem;
+}
+#side-body .panel-heading:first-child {
+  margin-top: 0.2em;
+}
+#side-body .panel-line {
+  margin: 0 0 0.6em 0;
+  font-size: 1em;
+  text-align: left;
+}
+/* In the panel only: a thin outline around party names (the owner: "give the
+   USP or any other colour a white outline"). From Round 23 it is a lighter
+   shade of each party's own colour (the owner: "a lighter version of the
+   party's colour as the stroke"), and from the owner's next change it is on
+   every party, IND included ("Do the outline for all parties honestly,
+   include IND"). The colours themselves never change. */
+#side-panel {
+  /* Round 23: PLACEHOLDER shades (set B: the same hue and saturation, 64% lightness). */
+  --party-outline-nfp: #d89e6e;
+  --party-outline-usp: #c185b2;
+  --party-outline-cps: #dc6a78;
+  --party-outline-slp: #6cb8db;
+  /* The other parties (PLACEHOLDER shades: halfway between the colour and white). */
+  --party-outline-pfjp:    #1f5c78;   /* the owner: darker, not lighter (halfway to black), so it is easier to see */
+  --party-outline-wpb:     #ffd960;
+  --party-outline-bfp:     #f2d891;
+  --party-outline-swfp:    #f5be9a;
+  --party-outline-zvp:     #723963;   /* darker, as PFJP */
+  --party-outline-nsdaaap: #bebebe;
+  --party-outline-ind:     #6a6a6a;   /* darker, as PFJP */
+}
+/* Round 26: the state's forces' names on the Defence tab in grey, outlined like a party. */
+#side-panel {
+  --forces-colour: #a6a6a6;          /* PLACEHOLDER: the owner: "a shade of gray" */
+  --party-outline-forces: #535353;   /* the owner: a darker gray (halfway to black, as for the PFJP) */
+}
+#side-body .party-name.forces { color: var(--forces-colour); }
+/* Round 29: the Polls tab's line under its heading. */
+#side-body .panel-line.panel-centred { text-align: center; }
+#side-panel .party-name.forces { --party-outline-colour: var(--party-outline-forces); }
+#side-panel .party-name.nfp { --party-outline-colour: var(--party-outline-nfp); }
+#side-panel .party-name.usp { --party-outline-colour: var(--party-outline-usp); }
+#side-panel .party-name.cps { --party-outline-colour: var(--party-outline-cps); }
+#side-panel .party-name.slp { --party-outline-colour: var(--party-outline-slp); }
+#side-panel .party-name.pfjp    { --party-outline-colour: var(--party-outline-pfjp); }
+#side-panel .party-name.wpb     { --party-outline-colour: var(--party-outline-wpb); }
+#side-panel .party-name.bfp     { --party-outline-colour: var(--party-outline-bfp); }
+#side-panel .party-name.swfp    { --party-outline-colour: var(--party-outline-swfp); }
+#side-panel .party-name.zvp     { --party-outline-colour: var(--party-outline-zvp); }
+#side-panel .party-name.nsdaaap { --party-outline-colour: var(--party-outline-nsdaaap); }
+#side-panel .party-name.ind     { --party-outline-colour: var(--party-outline-ind); }
+#side-panel .party-name.independents { --party-outline-colour: var(--party-outline-ind); }   /* Round 30 */
+#side-panel .party-name {
+  text-shadow:
+    calc(-1 * var(--panel-outline-width)) 0 var(--party-outline-colour),
+    var(--panel-outline-width) 0 var(--party-outline-colour),
+    0 calc(-1 * var(--panel-outline-width)) var(--party-outline-colour),
+    0 var(--panel-outline-width) var(--party-outline-colour),
+    calc(-1 * var(--panel-outline-width)) calc(-1 * var(--panel-outline-width)) var(--party-outline-colour),
+    var(--panel-outline-width) calc(-1 * var(--panel-outline-width)) var(--party-outline-colour),
+    calc(-1 * var(--panel-outline-width)) var(--panel-outline-width) var(--party-outline-colour),
+    var(--panel-outline-width) var(--panel-outline-width) var(--party-outline-colour);
+  -webkit-text-stroke: var(--panel-bold-stroke) currentColor;   /* heavier letters (Round 21) */
+}
+/* IND's colour (the owner, Round 20) in the panel only: on the results
+   table's parchment it would be nearly invisible, so no global rule. */
+#side-panel .party-name.ind { color: var(--party-ind); }
+/* The party lines in the "not formed or banned" dropboxes are dimmed (the
+   owner, Round 20), abbreviation and outline included; the semi-title isn't. */
+#side-body .panel-dropbox-body .panel-line {
+  opacity: var(--panel-unformed-opacity);
+}
+/* The GNA composition (Round 18): each party, then its factions close under it. */
+#side-body .panel-seats {
+  margin: 0.45em 0 0.6em 0;
+}
+#side-body .panel-seats .panel-line {
+  margin-bottom: 0.15em;
+}
+#side-body .panel-seats .panel-seats-faction {
+  padding-left: 1.2rem;
+}
+/* Round 20: a party's abbreviation opens and closes its factions. It looks
+   like the plain bold abbreviation; the panel's one hover is the yellow. */
+#side-body .panel-gna-toggle,
+#side-body .panel-relation-toggle {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  /* The keywords' dotted underline in the party's colour, so the player can
+     see it can be clicked (the owner, Round 21). Not a keyword: Hover words
+     Off leaves it. */
+  text-decoration: underline dotted;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+}
+#side-body .panel-gna-toggle:hover,
+#side-body .panel-relation-toggle:hover {
+  color: var(--button-hover-text-colour);
+}
+#side-body .panel-gna-toggle:active,
+#side-body .panel-relation-toggle:active {
+  color: var(--button-pressed-text-colour);
+}
+#side-body .panel-gna-toggle:focus-visible,
+#side-body .panel-relation-toggle:focus-visible {
+  outline: 2px solid var(--hud-cream);
+  outline-offset: 2px;
+}
+#side-body .panel-seats-factions.opening {
+  animation: panel-dropbox-in 0.2s ease;
+}
+/* The "not formed" dropbox (the owner's, Round 18): closed, a slim bar with
+   only an arrow; open, the semi-title "Not formed or banned" and the parties. */
+#side-body .panel-dropbox {
+  margin: 0 0 0.6em 0;
+}
+#side-body .panel-dropbox summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.7rem;                                 /* PLACEHOLDER */
+  box-sizing: border-box;
+  border: 1px solid #706a56;
+  border-radius: 0.35rem;
+  background-color: rgba(232, 224, 208, 0.07);    /* PLACEHOLDER */
+  cursor: pointer;
+}
+#side-body .panel-dropbox summary::-webkit-details-marker {
+  display: none;
+}
+#side-body .panel-dropbox summary:hover {
+  background-color: var(--button-hover-bg-colour);
+}
+#side-body .panel-dropbox summary:focus-visible {
+  outline: 2px solid var(--hud-cream);
+  outline-offset: 2px;
+}
+/* The arrow: a chevron from two borders, pointing down; up when open. */
+#side-body .panel-dropbox summary::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  box-sizing: border-box;
+  border-right: 2px solid var(--hud-cream);
+  border-bottom: 2px solid var(--hud-cream);
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+#side-body .panel-dropbox summary:hover::before {
+  border-color: var(--button-hover-text-colour);
+}
+#side-body .panel-dropbox[open] summary::before {
+  transform: translateY(0.15rem) rotate(-135deg);
+}
+#side-body .panel-dropbox-body {
+  padding-top: 0.5em;
+}
+#side-body .panel-dropbox.opening[open] .panel-dropbox-body {
+  animation: panel-dropbox-in 0.2s ease;
+}
+@keyframes panel-dropbox-in {
+  from { opacity: 0; transform: translateY(-0.3rem); }
+  to   { opacity: 1; transform: none; }
+}
+#side-body .panel-dropbox-title {
+  margin: 0 0 0.6em 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: normal;
+  text-align: center;
+  color: var(--muted-text-colour);
 }

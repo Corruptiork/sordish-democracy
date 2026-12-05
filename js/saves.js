@@ -175,6 +175,7 @@
 
   window.showSaveSlots = function() {
     var save_element = document.getElementById('save');
+    if (window.hideSkipPrologue) window.hideSkipPrologue();   // one overlay at a time
     window.populateSaveSlots();
     save_element.style.display = 'block';
     window.keywords.hide();   // an overlay opens

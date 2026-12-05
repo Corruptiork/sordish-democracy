@@ -7,15 +7,26 @@
     <title>Sordish Democracy</title>
     <link rel="stylesheet" type="text/css" href="css/game.css">
     <script src="js/state.js"></script>
+    <script src="js/election.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/background.js"></script>
     <script src="js/glossary.js"></script>
+    <script src="js/parties.js"></script>
     <script src="js/keywords.js"></script>
     <script src="js/music.js"></script>
     <script src="js/saves.js"></script>
     <script src="js/intro.js"></script>
     <script src="js/prologue-scenes.js"></script>
     <script src="js/prologue.js"></script>
+    <script src="js/skip.js"></script>
+    <!-- d3 v7 and the base game's d3-parliament.js (out/html), saved locally so the game works offline -->
+    <script src="js/lib/d3.v7.min.js"></script>
+    <script src="js/lib/d3-parliament.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/panel.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/main-screen.js"></script>
+    <script src="js/game.js"></script>
     <script src="js/opening.js"></script>
   </head>
   <!-- Dark mode is the default; settings.js removes the class if the player picked light mode. -->
@@ -51,14 +62,6 @@
             <h3 id="settings_text">Options</h3>
             <table>
                 <tr>
-                    <td id="backgrounds_text">Background:</td>
-                    <td><label class="label_on" for="backgrounds_yes">On</label></td>
-                    <td><input type="radio" id="backgrounds_yes" name="backgrounds" value="1" onclick="window.enableBg();"></td>
-                    <td><label class="label_off" for="backgrounds_no">Off</label></td>
-                    <td><input type="radio" id="backgrounds_no" name="backgrounds" value="0" onclick="window.disableBg();"></td>
-                </tr>
-                <tr><td colspan="5"><hr></td></tr>
-                <tr>
                     <td id="event_images_text">Event images:</td>
                     <td><label class="label_on" for="images_yes">On</label></td>
                     <td><input type="radio" id="images_yes" name="images" value="1" onclick="window.enableImages();"></td>
@@ -67,11 +70,11 @@
                 </tr>
                 <tr><td colspan="5"><hr></td></tr>
                 <tr>
-                    <td id="animations_text">Animations:</td>
-                    <td><label class="label_on" for="animate_yes">On</label></td>
-                    <td><input type="radio" id="animate_yes" name="animate" value="1" onclick="window.enableAnimate();"></td>
-                    <td><label class="label_off" for="animate_no">Off</label></td>
-                    <td><input type="radio" id="animate_no" name="animate" value="0" onclick="window.disableAnimate();"></td>
+                    <td id="hover_words_text">Hover words:</td>
+                    <td><label class="label_on" for="hover_words_yes">On</label></td>
+                    <td><input type="radio" id="hover_words_yes" name="hover_words" value="1" onclick="window.enableHoverWords();"></td>
+                    <td><label class="label_off" for="hover_words_no">Off</label></td>
+                    <td><input type="radio" id="hover_words_no" name="hover_words" value="0" onclick="window.disableHoverWords();"></td>
                 </tr>
                 <tr><td colspan="5"><hr></td></tr>
                 <tr>
@@ -108,14 +111,6 @@
                     <td><label for="sfx_volume" id="sfx_volume_label">Effects volume:</label></td>
                     <td colspan="3"><input type="range" min="0" max="100" value="100" id="sfx_volume" name="sfx_volume" oninput="window.setSfxVolume(this.value);"></td>
                     <td><span id="sfx_volume_value" class="slider_value">100%</span></td>
-                </tr>
-                <tr><td colspan="5"><hr></td></tr>
-                <tr>
-                    <td id="colour_scheme_text">Colour scheme:</td>
-                    <td><label id="light_mode_label" for="light_mode">Light mode</label></td>
-                    <td><input type="radio" id="light_mode" name="ld_mode" value="1" onclick="window.enableLightMode();"></td>
-                    <td><label id="dark_mode_label" for="dark_mode">Dark mode</label></td>
-                    <td><input type="radio" id="dark_mode" name="ld_mode" value="0" onclick="window.enableDarkMode();"></td>
                 </tr>
                 <tr><td colspan="5"><hr></td></tr>
                 <tr>
@@ -284,6 +279,18 @@
         </div>
     </div>
 
+    <!-- Skip Prologue popup: the owner's temporary feature (js/skip.js draws the groups) -->
+    <div id="skip-prologue" class="overlay skip" style="display: none;">
+        <div class="overlay_top">
+            <h3>Skip the prologue</h3>
+            <div id="skip-groups"></div>
+            <div class="confirm_buttons">
+                <button id="skip-confirm">Skip prologue</button>
+                <button id="skip-close" class="close_button">Close</button>
+            </div>
+        </div>
+    </div>
+
     <div id="page">
       <div id="mid_panel">
         <!-- Intro UI layout (based on Germany to Save) -->
@@ -295,6 +302,8 @@
             <a id="achievements-link" onclick="window.goToPage('achievements'); return false;" href="#">Achievements</a>
             <!-- Greyed out until Start Game has been pressed -->
             <a id="new-game-link" class="disabled" aria-disabled="true" onclick="window.newGame(); return false;" href="#">New Game</a>
+            <!-- The owner's temporary Skip Prologue button (js/skip.js): only while the prologue shows -->
+            <a id="skip-prologue-link" onclick="window.showSkipPrologue(); return false;" href="#">Skip Prologue</a>
           </div>
           <h1 id="game-title">Sordish Democracy</h1>
         </header>
@@ -312,6 +321,47 @@
     <!-- Prologue UI (js/prologue.js), shown after Start Game. Suzerain-style layout:
          one picture filling the window, the top bar floating at the top centre,
          the scene in a see-through dark centre panel and the timeline on the right. -->
+    <!-- The game's screen (js/game.js), after the prologue: the Sordland map
+         (black with Backgrounds Off), under the prologue (earlier in the page),
+         with the top bar still on top. During the game the Intro UI's #content
+         box is moved into #game-centre. The crest and tab bar, the side panel and the
+         leader's portrait (js/hud.js, js/panel.js) are fixed to the window's left. -->
+    <div id="game-screen" style="display: none;">
+      <!-- The top-left bar (js/hud.js, js/panel.js): the crest and the side panel's tabs. -->
+      <div id="hud">
+        <!-- The crest is the button that hides and shows the tabs and the panel (Round 18, js/panel.js); it sits inside the bar's left end (Round 21). -->
+        <button type="button" id="hud-crest-button" aria-label="Show or hide the side panel" aria-expanded="true">
+          <img id="hud-crest" src="assets/img/sordland_logo.webp" alt="" aria-hidden="true">
+        </button>
+        <!-- The clip (Round 21): it starts at the roots box's left edge, so the bar is cut off there when it slides away. -->
+        <div id="hud-bar-clip">
+          <div id="hud-bar" class="panel-hidden">
+            <!-- Two rows of tabs (Round 20): Main, Politics, Defence / Polls, Situations. -->
+            <div id="side-tabs" role="tablist">
+              <div class="tab-row" role="presentation"></div>
+              <div class="tab-row" role="presentation"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- The chosen leader's portrait at the bottom left (hud.update()), and
+           beside it the advisor part (Round 31): the Advisor Action button and
+           the leader's four values, drawn by hud.update(). -->
+      <div id="leader-portrait" hidden>
+        <img id="leader-portrait-img" alt="">
+        <div id="advisor-part">
+          <button type="button" id="advisor-action">Advisor Action</button>
+          <div id="advisor-values"></div>
+        </div>
+      </div>
+      <!-- The side panel (Rounds 17 and 18, js/panel.js, guide/side-panel.md): drawn from Q by panel.update(). -->
+      <div id="side-panel-clip">
+        <div id="side-panel" class="panel-hidden">
+          <div id="side-body"></div>
+        </div>
+      </div>
+      <div id="game-centre"></div>
+    </div>
     <!-- Quote screen (js/prologue.js): black, over everything, the top bar included -->
     <div id="quote-screen" style="display: none;">
       <div id="quote-block"></div>

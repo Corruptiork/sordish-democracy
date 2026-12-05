@@ -1,5 +1,7 @@
 # Opening sequence (`js/opening.js`)
 
+> **Round 15 removed the Animations, Background and Colour scheme options** (`guide/tasks/round-15.md`). The game is now always dark, always animated and always shows its backgrounds. Wherever this file talks about those settings being Off, or about Light mode, ignore it. (The Merkopa still stays only as the fallback while the video loads or if it can't play.) Event images, Skip intro, Music and Sound effects are unchanged.
+
 Suzerain-style warning and logo, then a Germany to Save–style "click anywhere to begin", then a loading screen, then the Intro UI. It runs **once per page load**.
 
 ## Stages

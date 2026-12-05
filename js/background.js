@@ -2,14 +2,12 @@
 // background-image of .background) always underneath it.
 // Based on base game: .background #bg1 (the base game only has a still image).
 //
-//   Background On,  Animations On,  video can play → the animation, looping, silent
-//   Background On,  Animations Off                 → the still
-//   Background On,  Animations On,  video can't play (fails, no MP4,
-//                   play() refused, not ready yet) → the still
-//   Background Off                                 → neither: plain background colour
+//   video can play                          → the animation, looping, silent
+//   video can't play (fails, no MP4,
+//   play() refused, not ready yet)          → the still (Round 4's fallback)
 //
-// Whenever the video isn't showing it's paused. With Animations Off at page
-// load the video isn't downloaded at all; it only loads once Animations is On.
+// Always on (Round 15 removed the Animations and Background options).
+// Whenever the video isn't showing it's paused.
 (function() {
   var VIDEO_FADE_IN_MS = 600;  // PLACEHOLDER
 
@@ -28,10 +26,11 @@
   var ready = new Promise(function(resolve) { readyResolve = resolve; });
 
   function wantVideo() {
-    var s = window.settings;
-    // The prologue picture covers the background, so the video pauses under it.
-    var inPrologue = document.body.classList.contains('in-prologue');
-    return revealed && !failed && s.animate && !s.disable_bg && !inPrologue;
+    // The prologue picture and the game's black screen cover the background,
+    // so the video pauses under them.
+    var inPrologue = document.body.classList.contains('in-prologue') ||
+                     document.body.classList.contains('in-game');
+    return revealed && !failed && !inPrologue;
   }
 
   function ensureLoaded() {
@@ -66,17 +65,17 @@
     }
   }
 
-  // Plays or pauses the video to match the settings. Called by
-  // window.applySettings, so changing Options applies straight away.
+  // Plays or pauses the video to match the screen. Called by
+  // window.applySettings.
   function update() {
     if (!video) return;
-    if (window.settings.animate) ensureLoaded();
+    ensureLoaded();
     if (wantVideo()) {
       if (video.paused) {
         var promise = video.play();
         if (promise && promise.catch) {
           // play() refused (e.g. iPhone Low Power Mode): the still stays.
-          // It's tried again the next time the settings change.
+          // It's tried again the next time update() runs.
           promise.catch(function() { setShown(false, true); });
         }
       }
@@ -95,7 +94,7 @@
       update();
     },
     // Resolves once the video can play through, or has failed. Used as a
-    // loading task when Animations is On.
+    // loading task by the opening sequence.
     videoReady: function() {
       ensureLoaded();
       return ready;

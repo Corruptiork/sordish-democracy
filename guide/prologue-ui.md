@@ -1,5 +1,7 @@
 # Prologue UI (`js/prologue.js`, `js/prologue-scenes.js`)
 
+> **Round 15 removed the Animations, Background and Colour scheme options** (`guide/tasks/round-15.md`). The game is now always dark, always animated and always shows its backgrounds. Wherever this file talks about those settings being Off, or about Light mode, ignore it. (The Merkopa still stays only as the fallback while the video loads or if it can't play.) Event images, Skip intro, Music and Sound effects are unchanged.
+
 There are two looks here, from two different references:
 
 - **The prologue screen's look comes only from the Suzerain screenshot:** `Claude Code/Sordish Democracy Assets/References/Prologue format.png`, the owner's mock-up. It was taken on a 1728 × 1117 window, which the sizes below assume. The story in it is Suzerain's; copy only the layout. **One change from the mock-up, by the owner: there's no black strip at the top** (see Layout).
@@ -268,10 +270,10 @@ window.PROLOGUE_SCENES = {
 
 | Setting | Effect |
 |---|---|
-| Background | Off: no prologue picture, just the plain colour |
-| Event images | Off: also no prologue picture, since it's the event picture too. The picture shows only when **both** are On. |
-| Animations | Off: no typing, slides, ring changes or fades, **except the quote's fade-out**: the quote appears whole, then fades to black as usual. Everything else cuts or appears at once. |
-| Colour scheme | Doesn't affect it. The prologue is always dark, like the opening. |
+| Background | **No setting any more (Round 15).** |
+| Event images | Off: no prologue picture (it's the event picture). |
+| Animations | **No setting any more (Round 15):** the typing, slides, ring changes and fades are always on. |
+| Colour scheme | **No setting any more (Round 15):** always dark. |
 | Music / volume | Off silences the prologue music, and On carries on from the same point. Volume applies live. |
 | Sound effects / Effects volume | The Denis Stahler video's sound (Off: it plays silently). |
 

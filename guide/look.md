@@ -1,6 +1,6 @@
 # Look and feel (`css/game.css`)
 
-## Colours (dark mode is the default)
+## Colours (the game is always dark)
 
 Sampled from the Suzerain screenshots:
 
@@ -17,18 +17,18 @@ Sampled from the Suzerain screenshots:
 | Choice / link text | `#62b78a` (Suzerain's green) |
 | Accent for important buttons | dark maroon, about `#5a2a30` |
 
-- CSS variables on `body.dark-mode`, as in the base game's `game.css`. **Light mode** uses the base game's light values (`#f3f3e3` background, `#431` text, `#900` links).
+- CSS variables on `body.dark-mode`, as in the base game's `game.css`. **Light mode is gone (Round 15):** the body always has the `dark-mode` class, so the base game's light values are never used.
 - The opening sequence has its own fixed colours (see `guide/opening-sequence.md`).
 - Font: `"Minion Pro", Georgia, serif`. No web fonts.
 - Headings and the title: uppercase, letter spacing about 0.1–0.2em.
-- The game title is large (about `3.2em`) and has **no drop shadow**, in both colour schemes.
+- The game title is large (about `3.2em`) and has **no drop shadow**.
 - Menu items: centred, with thin dividers. The main menu box looks the same as every page box.
 
 ## Buttons: hover and pressed (the owner's choice)
 
 This applies to **every button**: the centre menu, the Library and Credits lists, Back / Exit, the top-bar links and the overlay buttons (Save/Load, Delete, Export, Import, Close).
 
-| State (dark mode) | Text colour | Highlight behind it |
+| State | Text colour | Highlight behind it |
 |---|---|---|
 | Normal | as now | as now |
 | **Hover** | **`#f9dd6f`** (set by the owner) | a clearly visible gold tint, about `rgba(249, 221, 111, 0.14)` (the old `#2a2f30` is barely visible) |
@@ -38,5 +38,4 @@ This applies to **every button**: the centre menu, the Library and Credits lists
 - **Maroon buttons** (e.g. Close) keep their maroon. On hover the text turns `#f9dd6f` and the maroon brightens to about `#7a3a43`. When pressed the text is `#d4bc5e` and the maroon is about `#8a4550`.
 - **Top-bar links:** no underline on hover. Use the gold text and tint, with a little padding so it looks like a button.
 - **Disabled buttons** (e.g. the greyed-out Save) don't react.
-- A quick colour transition (about 0.15 s) is fine. None when Animations is Off.
-- **Light mode:** gold is unreadable on light backgrounds, so keep the light text colours and only strengthen the highlight: `rgba(0, 0, 0, 0.10)` on hover and `rgba(0, 0, 0, 0.18)` when pressed.
+- A quick colour transition (about 0.15 s) is fine, and always on.

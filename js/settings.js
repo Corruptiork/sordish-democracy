@@ -1,27 +1,23 @@
 // Player settings, saved to localStorage.
 // Based on base game: out/html/game.js → loadSettings / saveSettings and the
-// dendryUI setting fields (disable_bg, show_portraits, animate, disable_audio,
-// volume, dark_mode), plus the Options overlay that edits them.
+// dendryUI setting fields (show_portraits, disable_audio, volume), plus the
+// Options overlay that edits them. Round 15: dark mode only (<body
+// class="dark-mode"> in index.html), and no Animations or Background
+// options: both are always on.
 (function() {
   var SETTINGS_KEY = GAME_TITLE + '_settings';
 
   var DEFAULT_SETTINGS = {
-    disable_bg: false,
     show_portraits: true,   // "Event images"
-    animate: true,
+    hover_words: true,      // "Hover words": keywords and their summary boxes (Round 15)
     skip_intro: false,      // "Skip intro": cuts the logo and loading screen (next page load)
     disable_audio: false,   // "Music"
     volume: 100,            // Music volume, 0–100
     disable_sfx: false,     // "Sound effects" (the Denis Stahler video)
-    sfx_volume: 100,        // Effects volume, 0–100
-    dark_mode: true         // Dark mode is the default
+    sfx_volume: 100         // Effects volume, 0–100
   };
 
   window.settings = {};
-
-  // The opening sequence always animates, so the Animations setting only
-  // applies once it has finished (js/opening.js sets this to true).
-  window.openingFinished = false;
 
   window.loadSettings = function() {
     var saved = {};
@@ -46,12 +42,10 @@
   // Applies the settings that change how the page looks.
   // Based on base game: out/html/game.js → window.onload
   window.applySettings = function() {
-    // The prologue is always dark, whatever the Colour scheme (js/prologue.js).
-    var inPrologue = document.body.classList.contains('in-prologue');
-    document.body.classList.toggle('dark-mode', window.settings.dark_mode || inPrologue);
-    document.body.classList.toggle('no-background', window.settings.disable_bg);
     document.body.classList.toggle('no-event-images', !window.settings.show_portraits);
-    document.body.classList.toggle('no-animations', window.openingFinished && !window.settings.animate);
+    // Hover words Off: keywords look like ordinary text (css/game.css) and
+    // show no box (js/keywords.js).
+    document.body.classList.toggle('no-hover-words', !window.settings.hover_words);
     // Play, pause, show or hide the animated background (js/background.js).
     if (window.background) window.background.update();
   };
@@ -60,6 +54,7 @@
   // Based on base game: out/html/game.js → showOptions / hideOptions
   window.showOptions = function() {
     var options_element = document.getElementById('options');
+    if (window.hideSkipPrologue) window.hideSkipPrologue();   // one overlay at a time
     window.populateOptions();
     options_element.style.display = 'block';
     window.keywords.hide();   // an overlay opens
@@ -82,29 +77,15 @@
   // Based on base game: out/html/game.js → populateOptions
   window.populateOptions = function() {
     var s = window.settings;
-    document.getElementById(s.disable_bg ? 'backgrounds_no' : 'backgrounds_yes').checked = true;
     document.getElementById(s.show_portraits ? 'images_yes' : 'images_no').checked = true;
-    document.getElementById(s.animate ? 'animate_yes' : 'animate_no').checked = true;
+    document.getElementById(s.hover_words ? 'hover_words_yes' : 'hover_words_no').checked = true;
     document.getElementById(s.skip_intro ? 'skip_intro_yes' : 'skip_intro_no').checked = true;
     document.getElementById(s.disable_audio ? 'audio_no' : 'audio_yes').checked = true;
     document.getElementById(s.disable_sfx ? 'sfx_no' : 'sfx_yes').checked = true;
-    document.getElementById(s.dark_mode ? 'dark_mode' : 'light_mode').checked = true;
     document.getElementById('volume').value = s.volume;
     document.getElementById('volume_value').textContent = s.volume + '%';
     document.getElementById('sfx_volume').value = s.sfx_volume;
     document.getElementById('sfx_volume_value').textContent = s.sfx_volume + '%';
-  };
-
-  // Based on base game: out/html/game.js → enableBg / disableBg
-  window.enableBg = function() {
-    window.settings.disable_bg = false;
-    window.applySettings();
-    window.saveSettings();
-  };
-  window.disableBg = function() {
-    window.settings.disable_bg = true;
-    window.applySettings();
-    window.saveSettings();
   };
 
   // Based on base game: out/html/game.js → enableImages / disableImages
@@ -118,14 +99,15 @@
     window.saveSettings();
   };
 
-  // Based on base game: out/html/game.js → enableAnimate / disableAnimate
-  window.enableAnimate = function() {
-    window.settings.animate = true;
+  // Hover words (the owner's, Round 15; not in the base game). Applies at once.
+  window.enableHoverWords = function() {
+    window.settings.hover_words = true;
     window.applySettings();
     window.saveSettings();
   };
-  window.disableAnimate = function() {
-    window.settings.animate = false;
+  window.disableHoverWords = function() {
+    window.settings.hover_words = false;
+    if (window.keywords) window.keywords.hide();
     window.applySettings();
     window.saveSettings();
   };
@@ -180,18 +162,6 @@
     window.settings.sfx_volume = parseInt(volume, 10);
     document.getElementById('sfx_volume_value').textContent = window.settings.sfx_volume + '%';
     updateSfx();
-    window.saveSettings();
-  };
-
-  // Based on base game: out/html/game.js → enableLightMode / enableDarkMode
-  window.enableLightMode = function() {
-    window.settings.dark_mode = false;
-    window.applySettings();
-    window.saveSettings();
-  };
-  window.enableDarkMode = function() {
-    window.settings.dark_mode = true;
-    window.applySettings();
     window.saveSettings();
   };
 
