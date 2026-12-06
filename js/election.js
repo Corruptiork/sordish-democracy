@@ -153,13 +153,11 @@ function finishElection(seats) {
   Q.next_election_month = ((m - 1) % 12) + 1;
 }
 
-// 1949 (the owner, Round 29): the votes are the projected results, with the
-// prologue's Bludish voters counted and no bias. NFP and WPB keep the owner's
-// 3 and 4 seats, and the other 243 follow the seat rules (D'Hondt), with no
-// scripted top-up for the PFJP (removed by the owner after Round 29).
+// 1949 (the owner, Rounds 29 and 32): the votes are the projected results, with
+// no bias. The NFP keeps the owner's 2 seats, and the other 248 follow the seat
+// rules (D'Hondt), so the WPB (under 10%) gets none. No scripted top-up for the PFJP.
 // Later elections will be the projected results plus bias (not given yet).
 function runElection1949() {
-  applyBludishVoters();   // before the vote now, so 1949 counts them
   runElectionAlgorithm();
   finishElection(seats1949());
 }
@@ -167,17 +165,7 @@ function seats1949() {
   var fixed = Q.fixed_seats_1949;
   var rest = Q.seats_total;
   Object.keys(fixed).forEach(function(p) { rest -= fixed[p]; });
-  var seats = allocateSeats(rest);   // NFP and WPB are under the threshold: none of these go to them
+  var seats = allocateSeats(rest);   // the NFP and WPB are under the threshold: none of these go to them
   Object.keys(fixed).forEach(function(p) { seats[p] = fixed[p]; });
   return seats;
-}
-
-// The prologue's "Bludish Voters from Independents" (percentage points) move
-// Bluds from the independents to the PFJP. Once only (Round 28).
-function applyBludishVoters() {
-  if (Q.bludish_voters_applied) return;
-  var shift = Math.min(Math.max(Q.bludish_voters_independents || 0, 0), Q.bluds_ind);
-  Q.bluds_pfjp += shift;
-  Q.bluds_ind -= shift;
-  Q.bludish_voters_applied = 1;
 }

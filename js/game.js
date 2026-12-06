@@ -59,6 +59,9 @@
     label.textContent = ELECTION_EVENT.label || '';
     content.appendChild(label);
 
+    // TEMPORARY (Round 34): the owner's notice, only on the main screen's screens.
+    document.getElementById('ui-notice').hidden = !window.mainScreen.owns(Q.game_screen);
+
     // The main screen and its pages (Round 31, js/main-screen.js) have their own heading.
     if (window.mainScreen.owns(Q.game_screen)) {
       window.mainScreen.draw(Q.game_screen, content, { goTo: goTo, drawChoices: drawChoices, redraw: drawScreen });
@@ -80,25 +83,19 @@
       drawChoices(content, [{ title: [ELECTION_EVENT.choice], pick: holdElection }]);
     } else if (Q.game_screen === 'election_results') {
       drawResults(content);
-      drawChoices(content, [resultsChoice()]);
-    } else if (PAGES[Q.game_screen]) {
-      // The pages after the results (Round 30): the heading, the text, the choices.
-      var page = PAGES[Q.game_screen];
-      page.text().forEach(function(words) {
-        var para = document.createElement('p');
-        para.className = 'text-area';
-        para.textContent = words;
-        content.appendChild(para);
-      });
-      drawChoices(content, page.choices());
+      // The talks grow under the results (Round 34).
+      var talks = document.createElement('div');
+      talks.className = 'government-talks';
+      content.appendChild(talks);
+      drawTalks(talks);
     }
   }
 
   // Based on base game: ul.choices, each li with its title and, when given,
   // div.subtitle (the small print). A title is a list of pieces: words, or
   // [party id, words] for a coloured party name (choices aren't text areas,
-  // so the colours are built here; Round 30). currentChoices is what keys 1
-  // and 2 pick.
+  // so the colours are built here; Round 30). currentChoices is what keys 1,
+  // 2 and 3 pick.
   var currentChoices = [];
   function partyPiece(id, words) {
     var span = document.createElement('span');
@@ -159,65 +156,138 @@
     screenElement().scrollTop = 0;
   }
 
-  // ---- After the results (Round 30) ----
+  // ---- After the results: the 1949 talks (Round 34) ----
   // Based on base game: election_1928.scene.dry → @post_election_1928 (the
-  // coalition choices, each with a title and a subtitle).
-  function resultsChoice() {
-    var share = oneDecimal(seatShare(Q.pfjp_seats));
-    if (Q.pfjp_seats >= Q.seats_for_majority) {
-      return { title: [['pfjp', 'PFJP'], ' Majority alone (' + share + '%)'],
-               subtitle: 'We have been given the mandate to reform Sordland.',
-               pick: function() { goTo('majority_alone'); } };
-    }
-    return { title: [['pfjp', 'PFJP'], ' Minority (' + share + '%)'],
-             subtitle: 'Despite our best efforts, we came short by one seat.',
-             pick: function() { goTo('minority'); } };
+  // coalition choices, each with a title and a subtitle). Everything stays on
+  // the results page: Q.government_talks says how far the talks have gone,
+  // and the talks are drawn under the results from Q alone (guide/tasks/round-34.md).
+  // "Queerfront" (the choice) and "Querfront" (its response) are both the
+  // owner's spellings.
+  function leaderName() {
+    return Q.spirit_suheil ? 'Manoly Suheil' : 'Frens Richter';
   }
-  var BATTLE = 'The battle has only just begun.';   // the owner's words
-  function toMain() {
-    // Round 31: back to the main screen (it replaced Round 30's after_election).
-    return [{ title: [BATTLE], pick: function() { goTo('main'); } }];
-  }
-  // The majority's text (the owner's, five paragraphs).
-  function majorityText() {
-    var margin = (Q.pfjp_seats - Q.seats_for_majority + 1) === 1 ? '1 seat'
-      : (Q.pfjp_seats - Q.seats_for_majority + 1) + ' seats';
-    var leader = Q.spirit_suheil ? 'Manoly Suheil' : 'Frens Richter';
-    var communist = Q.faction_cooperated
-      ? ', particularly about the communist faction within the party. As a part of our negotiations with Stahler to secure their support in the leadership election, he was granted top priority in the candidate list for the GNA and elected as a Member of Parliament alongside PLACEHOLDER TEXT. It would be wise of us to ensure we are able to keep him satisfied with our policy decisions; it seems there have been some talks about the potential of a split from the PFJP'
-      : '';
-    return [
-      'The people of Sordland have finally voiced their desire for a new start within this glorious nation. Thanks to them, we have secured a majority in the Grand National Assembly, albeit by a narrow margin of ' + margin + '. However, this should not deter the reformist spirit that our party has united under going into this election. It will, however, without a doubt, raise significant concerns about party discipline' + communist + '.',
-      'While it is certainly good news for us that the tyranny of the USP has finally come crashing down, we still have a tremendous amount of work to do. It is unfortunate that Tarquin Soll\u2019s 16 years in power have allowed a significant consolidation of power among a few elite individuals who we believe will try to pull the strings of their puppets to hamper our reforms.',
-      'While we are not entirely sure how far the deep state extends, we believe it reaches deep into the Supreme Court, the military, the economy, and the police.',
-      'Over the next four years, we must balance reforming Sordland with delivering a popular policy to the people to ensure we are elected once more to govern. Once the Presidency is handed over to ' + leader + ' in January, we will finally be able to begin our reforms. Over the next few years, we must remain vigilant and remember what we are fighting for.',
-      'Greci Sordland!'
+  function openingText() {
+    var paras = [
+      'Thanks to our campaigning efforts and the stagnation of the nation following 16 years of USP dominance in all aspects of government and life, the people of Sordland have finally spoken and delivered us a mandate to govern. However, not all is well, as we have fallen just two seats from a majority.',
+      'With President-elect ' + leaderName() + ' to be sworn in by Chief Justice Orso Hawker of the Supreme Court, we have secured the executive branch of government. Over the coming months, we will need to reach a coalition or toleration agreement with other MPs or Parties.'
     ];
+    if (Q.faction_cooperated) {
+      paras.push('However, we also must be careful about our own situation within the party. To cooperate with Stahler and the communist faction, as negotiated for the election of Manoly Suheil to the chairmanship, they received two seats for their most influential members within the PFJP. Over the coming months, we will most likely have to appease the communists, as any majority in the GNA would be extremely small. Additionally, there have been whispers within the communist faction itself about splitting completely from the PFJP. We need to remain vigilant and strategic if we want a stable majority.');
+    }
+    paras.push(
+      'As the largest party, and having secured the Presidency, the mandate to form government rests on our shoulders. While it is natural for us to choose various independents to support us, we can also seek an agreement with the USP or NFP independents if necessary.',
+      'Who should we start negotiations with to form government?'
+    );
+    return paras;
   }
-  function placeholderText() { return ['PLACEHOLDER TEXT']; }
-  // Each page: its paragraphs and its choices (Q.game_screen → page).
-  var PAGES = {
-    minority: {
-      text: placeholderText,
-      choices: function() {
-        return [
-          { title: ['Secure a toleration agreement with the various ', ['independents', 'Independents'], '.'],
-            pick: function() { Q.toleration_partner = 'ind'; goTo('toleration_ind'); } },
-          { title: ['Secure a toleration agreement with the ', ['wpb', 'Worker\u2019s Party of Bludia'], '.'],
-            pick: function() { Q.toleration_partner = 'wpb'; goTo('toleration_wpb'); } }
-        ];
-      }
-    },
-    toleration_ind: { text: placeholderText, choices: toMain },
-    toleration_wpb: { text: placeholderText, choices: toMain },
-    majority_alone: { text: majorityText, choices: toMain }
+  var TALK_RESPONSES = {
+    usp: [
+      'We have arrived at the negotiation table with representatives of the reformist faction in the United Sordland Party to reach an agreement they can take to the other factions in their party. Except\u2026 No representatives have shown up. Ever since our electoral victory, the USP has fallen into disarray, with Vice President Alphonso himself having remained out of the public eye since the election.',
+      'It does not seem the USP is ready to reach any agreement with us until it resolves its own internal problems. It is also unlikely we could convince the party as a whole to reach any agreement with us, as the Sollist faction is believed to still maintain considerable influence, and they clearly hate us for simply existing.',
+      'We must seek an agreement with someone else.'
+    ],
+    nfp: [
+      'Excuse me? What? You aren\u2019t seriously considering trying to form an agreement with the NFP, are you? You know, the ultranationalist party that cares more about ethnicity, authority and obedience than anything else, right? The party that is the polar opposite of the PFJP? Are you telling me you want to form an agreement with THAT party?',
+      'What are you? Some kind of \u201cSocial Fascist\u201d?'
+    ],
+    querfront: [
+      'PLACEHOLDER TEXT (stop trying to be a social fascist. I know you\u2019re thirsty for Querfront yuri. But COME ON)'
+    ],
+    ind: [
+      'PLACEHOLDER, Ima take a break right now from WRITING guh.'
+    ]
   };
+  function talkTo(stage) {
+    return function() {
+      if (stage === 'usp') Q.usp_talks_tried = 1;
+      Q.government_talks = stage;
+      redrawTalks(stage !== 'start');
+    };
+  }
+  var TALK_CHOICES = {
+    usp: { title: ['Reach out to the ', ['usp', 'United Sordland Party'], '.'],
+           subtitle: 'We will attempt to form a Grand Coalition.', pick: talkTo('usp') },
+    nfp: { title: ['Reach out to the ', ['nfp', 'National Front Party'], ' ', ['independents', 'independents'], '.'],
+           subtitle: 'What?', pick: talkTo('nfp') },
+    ind: { title: ['Reach out to the various ', ['independents', 'independents'], ' that won seats.'],
+           subtitle: 'We will attempt to form a confidence and supply agreement.', pick: talkTo('ind') },
+    querfront: { title: ['Yes! I want my glorious Queerfront to happen!'],
+                 subtitle: 'intentionally misspelled. You Social Fascist\u2026', pick: talkTo('querfront') },
+    end: { title: ['This option will not exist in the future.'],
+           subtitle: 'because you\u2019re supposed to do negotiations.',
+           pick: function() { goTo('main'); } }   // ends the event (rule 16)
+  };
+  // Which choices each stage offers, in order.
+  var TALK_LISTS = {
+    start: ['usp', 'nfp', 'ind'],
+    usp: ['nfp', 'ind'],
+    nfp: ['querfront', 'usp', 'ind'],
+    querfront: ['end'],
+    ind: ['end']
+  };
+  function talkChoices() {
+    return TALK_LISTS[Q.government_talks].filter(function(id) {
+      // The owner's overriding rule: once approached, the USP is never offered again.
+      return !(id === 'usp' && Q.usp_talks_tried);
+    }).map(function(id) { return TALK_CHOICES[id]; });
+  }
+  function addParagraphs(box, paras) {
+    var first = null;
+    paras.forEach(function(words) {
+      var p = document.createElement('p');
+      p.className = 'text-area';   // an area of text: keywords appear here by themselves
+      p.textContent = words;
+      box.appendChild(p);
+      if (!first) first = p;
+    });
+    return first;
+  }
+  // Draws the talks into their container from Q. Gives back the response's
+  // first paragraph (or null).
+  function drawTalks(box) {
+    box.innerHTML = '';
+    if (!Q.government_talks) {
+      drawChoices(box, [{ title: [['pfjp', 'PFJP'], ' Minority Government'],
+                          subtitle: 'Despite our best efforts, we fell short of a majority.',
+                          pick: talkTo('start') }]);
+      return null;
+    }
+    addParagraphs(box, openingText());
+    var first = TALK_RESPONSES[Q.government_talks]
+      ? addParagraphs(box, TALK_RESPONSES[Q.government_talks]) : null;
+    drawChoices(box, talkChoices());
+    return first;
+  }
+  // A pick redraws only the talks: no hemicycle replay, no jump to the top.
+  // The page doesn't move, except when a replaced response now starts above
+  // the visible area (or under the top menu): then its first line goes to
+  // just below the top menu.
+  function redrawTalks(hasResponse) {
+    window.keywords.hide();
+    var box = contentElement().querySelector('.government-talks');
+    if (!box) return;
+    var first = drawTalks(box);
+    window.hud.update();   // the side panel's Debug tab (USP talks tried)
+    if (hasResponse && first) {
+      var menu = document.getElementById('header-links');
+      var limit = Math.max(0, menu ? menu.getBoundingClientRect().bottom : 0);
+      var gap = 8;   // PLACEHOLDER: room above the first line, in pixels
+      var top = first.getBoundingClientRect().top;
+      if (top < limit) {
+        // The box scrolls first if it can, then the game screen.
+        [contentElement(), screenElement()].forEach(function(scroller) {
+          var shift = first.getBoundingClientRect().top - limit - gap;
+          if (shift < 0 && scroller.scrollTop > 0) scroller.scrollTop += shift;
+        });
+      }
+    }
+  }
 
   // ---- The results ----
   // Based on base game: election_1928.scene.dry → @post_election_1928, its
   // on-display (the hemicycle) and "= Election results" down to the table.
   // The coalitions and the small graph buttons are left out; the one choice
-  // under the table is Round 30's (resultsChoice).
+  // under the table is Round 34's talks (drawTalks).
   var PARTY_NAMES = { pfjp: 'PFJP', usp: 'USP', nfp: 'NFP', wpb: 'WPB', ind: 'IND' };
   var PLAYER_PARTY = 'pfjp';   // bold row, as the base game does for the player's party
 
@@ -328,7 +398,7 @@
     var data = order.map(function(p) {
       var name = PARTY_NAMES[p] || p.toUpperCase();
       return { id: p, legend: name, name: name, seats: Q[p + '_seats'] };
-    });
+    }).filter(function(d) { return d.seats > 0; });   // the library would give a party with 0 seats one seat
     var width = 500;
     var height = 500;
     // The base game's narrow-screen rule: if the box is narrower than the
@@ -371,11 +441,11 @@
     return false;
   }
 
-  // Keys 1 and 2 pick the first and second choice on whichever screen shows,
-  // like the prologue's choices.
+  // Keys 1, 2 and 3 pick the first, second and third choice on whichever
+  // screen shows, like the prologue's choices (3 since Round 34's talks).
   document.addEventListener('keydown', function(evt) {
     if (!showing || evt.ctrlKey || evt.metaKey || evt.altKey || evt.repeat) return;
-    if ((evt.key !== '1' && evt.key !== '2') || overlayOpen()) return;
+    if ((evt.key !== '1' && evt.key !== '2' && evt.key !== '3') || overlayOpen()) return;
     var choice = currentChoices[Number(evt.key) - 1];
     if (!choice) return;
     evt.preventDefault();
@@ -413,6 +483,7 @@
     // status bar and portrait wait to fade in with the box (begin).
     showBlack: function() {
       clearTimeout(fadeTimer);
+      document.getElementById('ui-notice').hidden = true;   // TEMPORARY (Round 34)
       ['hud', 'leader-portrait'].forEach(function(id) {
         var part = document.getElementById(id);
         part.style.transition = 'none';

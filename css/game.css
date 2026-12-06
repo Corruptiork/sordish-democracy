@@ -2206,3 +2206,28 @@ body.roots-collapsed #side-panel {
   text-align: center;
   color: var(--muted-text-colour);
 }
+
+/* TEMPORARY (Round 34): the owner's notice across the main screen; they will
+   remove it. Above the box, the side panel, the bar and the portrait (inside
+   #game-screen); under the top menu, the overlays and the pop-up boxes (outside
+   it). It never takes clicks or selection. The look is all PLACEHOLDER. */
+#ui-notice {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 90vw;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  z-index: 3;
+  text-align: center;
+  font-weight: bold;
+  font-size: clamp(1.8rem, 4vw, 4rem);
+  line-height: 1.2;
+  color: #8b0000;
+  -webkit-text-stroke: 1px #f3e6c8;
+  paint-order: stroke fill;
+  opacity: 0.7;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ui-notice[hidden] { display: none; }

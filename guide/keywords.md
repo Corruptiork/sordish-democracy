@@ -43,6 +43,8 @@ The owner's real list is in `js/glossary.js`: **29 entries**, from their documen
 
 **Round 30:** the owner added `{ words: ['Grand National Assembly', 'GNA'], summary: 'The Legislative branch of the Sordish Government.' }` at the end of the list.
 
+**Round 34:** the owner added `Orso Hawker` and `National Front Party` / `NFP` (their summaries word for word in `guide/tasks/round-34.md`) at the end of the list. NFP's words keep the party's colour, like USP's; no `colour` fields.
+
 ## Finding the words (`js/keywords.js`)
 
 **One piece of code does all of it** (`js/keywords.js`). It finds keywords by itself in every area of text the game puts on screen (see "Where keywords go" below). No other file calls it.

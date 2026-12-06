@@ -30,8 +30,6 @@ function startingState() {
     social_democrat_dissent: 0,      // "Social Democrat faction dissent"
     bear_trap_tolerance: 0,          // "Operation Bear Trap tolerance"
     wpb_relations: 0,                // the owner: replaces "Bludish Opinion" (+1 is +5 WPB relations, -1 is -10)
-    bludish_voters_independents: 0,  // "Bludish Voters from Independents" (+5% is stored as 5)
-    bludish_voters_applied: 0,       // 1 once the prologue's Bludish voters have moved (Round 28)
 
     // The prologue's flags (1 = set by a choice, so later text can read them).
     spirit_richter: 0,               // "PFJP leader" is Richter
@@ -73,21 +71,21 @@ function startingState() {
     // The owner: PFJP sits between SWFP and SLP, and SLP between PFJP and ZVP.
     parliament_order: ['nsdaaap', 'nfp', 'usp', 'zvp', 'slp', 'pfjp', 'swfp', 'cps', 'bfp', 'wpb', 'ind'],
 
-    // Each group's size (the owner's numbers; they add up to 99, and the formula divides by the total).
+    // Each group's size (the owner's numbers; they add up to 100, and the formula divides by the total).
     rural: 21,
-    blue_collar: 33,
+    blue_collar: 34,
     white_collar: 16,
     business_owners: 6,
     retired: 14,
     bluds: 9,
 
     // The support grid, Q[group + '_' + party] (the owner's numbers; each group adds up to 100).
-    rural_nfp: 18,  rural_usp: 42,  rural_pfjp: 17,  rural_wpb: 1,  rural_ind: 22,
-    blue_collar_nfp: 7,  blue_collar_usp: 27,  blue_collar_pfjp: 44,  blue_collar_wpb: 1,  blue_collar_ind: 21,
-    white_collar_nfp: 5,  white_collar_usp: 29,  white_collar_pfjp: 45,  white_collar_wpb: 0,  white_collar_ind: 21,
-    business_owners_nfp: 1,  business_owners_usp: 18,  business_owners_pfjp: 59,  business_owners_wpb: 0,  business_owners_ind: 22,
-    retired_nfp: 14,  retired_usp: 44,  retired_pfjp: 21,  retired_wpb: 0,  retired_ind: 21,
-    bluds_nfp: 0,  bluds_usp: 1,  bluds_pfjp: 21,  bluds_wpb: 60,  bluds_ind: 18,
+    rural_nfp: 18.3,  rural_usp: 42.1,  rural_pfjp: 15.1,  rural_wpb: 1,  rural_ind: 23.5,
+    blue_collar_nfp: 7.4,  blue_collar_usp: 27.4,  blue_collar_pfjp: 42.1,  blue_collar_wpb: 0.6,  blue_collar_ind: 22.5,
+    white_collar_nfp: 5,  white_collar_usp: 29.2,  white_collar_pfjp: 43.3,  white_collar_wpb: 0,  white_collar_ind: 22.5,
+    business_owners_nfp: 1.1,  business_owners_usp: 18,  business_owners_pfjp: 57.5,  business_owners_wpb: 0,  business_owners_ind: 23.4,
+    retired_nfp: 14.1,  retired_usp: 44.3,  retired_pfjp: 19.1,  retired_wpb: 0,  retired_ind: 22.5,
+    bluds_nfp: 0,  bluds_usp: 1.1,  bluds_pfjp: 19.6,  bluds_wpb: 59.8,  bluds_ind: 19.5,
 
     // Seats: "250 seats", "a majority is 126 seats", a 10% threshold with D'Hondt,
     // independents bypass the threshold but count as "a tenth" in the allocation.
@@ -95,10 +93,10 @@ function startingState() {
     seats_for_majority: 126,
     electoral_threshold: 10,
     ind_seat_weight: 0.1,
-    use_decimals: false,
-    // 1949 (Round 29): NFP and WPB keep the owner's seats; the rest follow the
-    // projected results by D'Hondt (no PFJP top-up since the owner's change).
-    fixed_seats_1949: { nfp: 3, wpb: 4 },   // the owner's: both are under the threshold
+    use_decimals: true,    // the base game's switch: votes keep one decimal (9.6% is not 10%)
+    // 1949 (Round 32): the NFP keeps the owner's two seats; the rest follow the
+    // projected results by D'Hondt (no PFJP top-up, and no WPB seats since Round 32).
+    fixed_seats_1949: { nfp: 2 },   // the owner's: the NFP is under the threshold
 
     // ---- The side panel (Round 17, changed by Round 18, guide/side-panel.md) ----
     // The panel's own state (so a save is just Q).
@@ -110,7 +108,8 @@ function startingState() {
     // What the panel shows.
     party_funds: 2,                    // PLACEHOLDER: the base game's starting resources (the owner: "party resources")
     pfjp_position: 'majority_government',   // or minority_government, toleration, opposition (set by the 1949 result, Round 30)
-    toleration_partner: null,   // 'ind' or 'wpb' after the 1949 minority (Round 30)
+    government_talks: null,   // the 1949 talks: null, 'start', 'usp', 'nfp', 'querfront' or 'ind' (Round 34)
+    usp_talks_tried: 0,       // 1 once the USP has been approached: never offered again
     // The main screen (Round 31): the hand's slots (card ids, null for an
     // empty slot), how many slots, and the card whose page is open.
     hand: [], hand_max: 4, current_card: null,

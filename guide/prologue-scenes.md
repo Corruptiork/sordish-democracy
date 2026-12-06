@@ -79,7 +79,6 @@ Add these to `startingState()` with a comment each naming the owner's words. The
 | `social_democrat_dissent` | Social Democrat faction dissent | |
 | `bear_trap_tolerance` | Operation Bear Trap tolerance | |
 | `wpb_relations` | WPB relations (replaced Bludish Opinion, the owner's change after Round 29) | The prologue's +1 Bludish Opinion is `+5`, its -1 is `-10`. Added to `wpb_relation_base` in `game.begin()`, like USP's |
-| `bludish_voters_independents` | Bludish Voters from Independents | `+5%` is stored as `5` (percentage points) |
 
 Flags (set to 1 by a choice, so later text can read them; start at 0): `spirit_richter`, `spirit_suheil`, `spirit_stahler` (exist already), `degree_law`, `degree_business`, `degree_history`, `society_human_rights`, `faction_cooperated`, `faction_ignored`.
 
@@ -100,7 +99,7 @@ Ids are ours. Header = year / date / title, copied from the PDF. Every choice's 
    - *Economic liberalism and the freedom of independent spending*: Richter → `economics +1`; Suheil → `liberal_dissent -10`.
    - *Economic expansion and the increase of provided services.*: Richter → `social_democrat_dissent -10`; Suheil → `economics +1`.
    Both `goTo: 'internship'`. (The PDF lists these with bullets, not numbers; draw them numbered like every other choice.)
-7. **`bludish_problem`**: 1921 / 3rd of November / The Bludish Problem. The inline `(If Richter: Additionally…)` is a conditional part. One choice: **The Bludish people must be uplifted.** → `bear_trap_tolerance +1`, `wpb_relations +5`, `bludish_voters_independents +5`, `international_relations +1`. `goTo: 'internship'`.
+7. **`bludish_problem`**: 1921 / 3rd of November / The Bludish Problem. The inline `(If Richter: Additionally…)` is a conditional part. One choice: **The Bludish people must be uplifted.** → `bear_trap_tolerance +1`, `wpb_relations +5`, `international_relations +1`. `goTo: 'internship'`.
 8. **`internship`**: 1923 / 12th of July / Post-University Internship. Richter's two paragraphs (`if: spirit_richter`; the first has the two `Human rights group` alternatives, `if` / `unless: society_human_rights`) and Suheil's paragraphs (`if: spirit_suheil`; "Despite your degree in…" names the degree with `degree_law` / `degree_business` / `degree_history`). Choices: Richter **In Arcasia: I pay for tap water at restaurants like Europeans!** → `bear_trap_tolerance +1`, `international_relations +1`. Suheil **The workers can no longer be neglected by the corporate executives.** → `popular_opinion +1`. `goTo: 'republic'`.
 9. **`republic`**: 1923 / 9th of September / Birth of the Republic. Inline Richter sentence is a conditional part. Three choices (Down with the King, Down with the Monarchy, Wait, what kind of cake?), no values. `goTo: 'coup'`.
 10. **`coup`**: 1927 / 22nd of May / Luderin's Coup. Three inline conditional parts. Three choices (Long live the King, Long live the Monarchy, Wait, what kind of bread?), no values. `goTo: 'purge'`.
@@ -110,7 +109,7 @@ Ids are ours. Header = year / date / title, copied from the PDF. Every choice's 
 14. **`civil_war_1929`**: the owner's "Change the date to 14th of March 1929": header 1929 / 14th of March / The Civil War, **`timeline: false`** (the timeline entry stays 1928 / The Civil War, as the owner confirmed). One choice: **An interesting turn of events…** → `goTo: 'second_republic'`.
 15. **`second_republic`**: 1929 / 9th of April / The Second Republic. **Vote for the United Sordland Party.** → `usp_relations +2`. **Not vote.** → no value. Both `goTo: 'lachaven_congress'`.
 16. **`lachaven_congress`**: 1932 / 19th of March / The Lachaven Congress. One choice: **Sordland will one day be free of Soll’s statism.** `goTo: 'izzam'`.
-17. **`izzam`**: 1933 / 12th of June / The Izzam incident. **Explode at the Government’s act of tyranny.** → `wpb_relations +5`, `bludish_voters_independents +5`, `usp_relations -10`. **Remain silent** → `wpb_relations -10`. Both `goTo: 'election_1945'`.
+17. **`izzam`**: 1933 / 12th of June / The Izzam incident. **Explode at the Government’s act of tyranny.** → `wpb_relations +5`, `usp_relations -10`. **Remain silent** → `wpb_relations -10`. Both `goTo: 'election_1945'`.
 18. **`election_1945`**: 1945 / 4th of November / The 1945 election. One choice: **The Colonel is in fact, not eternal.** `goTo: 'usp_congress'`.
 19. **`usp_congress`**: 1946 / 7th of June / An extraordinary USP Congress. One choice: **The USP is threatening the very uniting promise of our party…** `goTo: 'communist_faction'`.
 20. **`communist_faction`**: **1949 / 7th of July.** The date is the owner's own (the PDF has it from Round 16; before that it gave none and the owner chose this one), so the comment says that, not `PLACEHOLDER`. Title: The rise of the Communist Faction. The inline conditions are conditional parts. Choices:

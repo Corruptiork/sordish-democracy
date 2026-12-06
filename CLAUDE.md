@@ -47,6 +47,7 @@
 14. **In the roots box, what comes after a label's colon is beige** (the owner's rule, from Round 24: `var(--heading-colour)`, through the `value()` helper that round adds to `js/panel.js`). Labels and their colons stay green; party names keep their colours. It holds for **every tab and every line added in later rounds**, Defence, Polls and Situations included.
 15. **The Debug tab holds the hidden values** (the owner's rule, from Round 28): any value the game stores that the player can't read anywhere else gets a line on the side panel's Debug tab.
 16. **Chains end back at the main screen** (the owner's rule, from Round 31): when an action or event chain ends, or a choice says to go back, the player returns to the main screen.
+17. **New text fades in** (the owner's rule, from Round 35): whenever text appears because of something the player did, call `window.fadeIn()` on what's new, and only that (`js/fade.js`, added in that round). Not on redraws, loads or tab switches. No glow. Details: `guide/tasks/round-35.md`.
 
 ## Project layout
 
@@ -130,3 +131,7 @@ When you finish a task, tick its box here (edit only that line) and stop.
 - [x] **Round 29:** `guide/tasks/round-29.md`: the owner's polling corrections (real figures with one decimal place, no Debug support grid, a darker grey outline), then the 1949 election from the projected results, with the PFJP at 126 seats or more. Two steps. Needs Round 28
 - [x] **Round 30:** `guide/tasks/round-30.md`: "Independents" coloured and a GNA pop-up word, then the owner's choices and pages after the 1949 results (minority with a toleration agreement, or majority alone). Two steps. Needs Round 29
 - [x] **Round 31:** `guide/tasks/round-31.md`: the main screen (the date, domestic and international news, four decks and a four-card hand, all placeholders), then the leader portrait box doubled in width with an Advisor Action button and four values with symbols. Three steps. Needs Round 30
+- [x] **Round 32:** `guide/tasks/round-32.md`: the prologue's +5% Bludish voters removed; the owner's new 1949 figures (PFJP 32.3%, two scripted seats for the NFP and none for the WPB, Blue Collar 34, a new support grid with one decimal place), so 1949 always ends in a minority; and the former PFJP chairman renamed Edmund Kasar. Three steps. Needs Round 31
+- [x] **Round 33:** `guide/tasks/round-33.md`: the owner removes the majority option (and its page) after the 1949 results. One step. Needs Round 32
+- [x] **Round 34:** `guide/tasks/round-34.md`: two pop-up words (Orso Hawker; National Front Party or NFP), a temporary notice across the main screen, then the owner's new 1949 event after the results (a minority government, talks with the USP, the NFP or the independents, and a closing choice back to the main screen). Two steps, then the tidy-up. Needs Round 33
+- [ ] **Round 35:** `guide/tasks/round-35.md`: quality of life: more space between paragraphs, dividers under the 1949 results and before each negotiation response, a full-length line under the Polls demographic heading, then newly appeared text fades in from 0% to 100%. Two steps, then the tidy-up. Needs Round 34

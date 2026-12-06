@@ -63,9 +63,14 @@ window.GLOSSARY = [
     summary: 'Established in 1935 to address the growing unrest in Bergia following the Izzam incident. The governor, appointed by the President hold a special and more concentrated power to address Bergia’s concerns.' },
   { words: ['Alphonso', 'Ewald Alphonso'],
     summary: 'A business tycoon and CEO of GASOM. Defeated Tarquin Soll in the 1946 USP congress and assumed the position of Vice President, but was de facto President. Lost the 1949 election to the PFJP.' },
-  { words: ['Ludwig van Kroos'],
+  { words: ['Edmund Kasar'],
     summary: 'The former chairman of the PFJP, sacked due to the potential of his affair with his secretary becoming a scandal in a highly competitive election. Without his crucial sacking in this timeline, the events of Sordish Democracy would’ve never occurred. And all roads would lead to the canon events.' },
   // Round 30 (the owner's words).
   { words: ['Grand National Assembly', 'GNA'],
-    summary: 'The Legislative branch of the Sordish Government.' }
+    summary: 'The Legislative branch of the Sordish Government.' },
+  // Round 34 (the owner's words).
+  { words: ['Orso Hawker'],
+    summary: 'Chief Justice of the Supreme Court since 1937 and a prominent member of the Old Guard. Has been known to the assembly as blatantly corrupt and heavily in favour of obstructionism.' },
+  { words: ['National Front Party', 'NFP'],
+    summary: 'Depending on who you ask, the Right/Far-Right of Sordish politics. Founded by Remus Holstrom.' }
 ];

@@ -509,10 +509,6 @@
   // ---- The Debug tab (Round 28) ----
   // The owner: "where I will keep all of the information I can readily see".
   // Each list holds one line per value, so a new value is one more entry.
-  function signedPercent(x) {
-    x = x || 0;
-    return (x > 0 ? '+' : '') + x + '%';
-  }
   function yesNo(x) {
     return x ? 'Yes' : 'No';
   }
@@ -523,7 +519,6 @@
     return 'None';
   }
   var DEBUG_HIDDEN = [
-    { label: ['Bludish voters from ', ['independents', 'Independents']], show: function() { return signedPercent(Q.bludish_voters_independents); } },
     { label: 'Communist faction tolerance', show: function() { return Q.communist_tolerance; } },
     { label: ['cps', ' relations when formed'], show: function() { return Q.cps_relations; } },
     { label: ['usp', ' relations from the prologue'], show: function() { return Q.usp_relations; } },
@@ -549,12 +544,8 @@
   var DEBUG_GAME = [
     { label: 'Months since the start', show: function() { return Q.time; } },
     { label: 'Elections held', show: function() { return Q.n_elections; } },
-    // Round 30: the 1949 minority's partner, coloured.
-    { label: 'Toleration agreement', show: function() {
-      if (Q.toleration_partner === 'ind') return partySpan('independents', 'Independents');
-      if (Q.toleration_partner === 'wpb') return partySpan('wpb', 'WPB');
-      return 'None';
-    } }
+    // Round 34: whether the USP has been approached in the 1949 talks.
+    { label: ['usp', ' talks tried'], show: function() { return yesNo(Q.usp_talks_tried); } }
   ];
   // A label is words, or [party id, words after it] with the party coloured,
   // or a list of pieces where [party id, words] is coloured (Round 30).

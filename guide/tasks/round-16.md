@@ -182,7 +182,7 @@ window.GLOSSARY = [
     summary: 'Established in 1935 to address the growing unrest in Bergia following the Izzam incident. The governor, appointed by the President hold a special and more concentrated power to address Bergia’s concerns.' },
   { words: ['Alphonso', 'Ewald Alphonso'],
     summary: 'A business tycoon and CEO of GASOM. Defeated Tarquin Soll in the 1946 USP congress and assumed the position of Vice President, but was de facto President. Lost the 1949 election to the PFJP.' },
-  { words: ['Ludwig van Kroos'],
+  { words: ['Edmund Kasar'],
     summary: 'The former chairman of the PFJP, sacked due to the potential of his affair with his secretary becoming a scandal in a highly competitive election. Without his crucial sacking in this timeline, the events of Sordish Democracy would’ve never occurred. And all roads would lead to the canon events.' }
 ];
 ```
@@ -221,7 +221,7 @@ The owner's wording is kept as written, **including the strong language in the I
 | Bludish Freedom Party | The Izzam incident |
 | Special Zone of Bergia | The Izzam incident |
 | Alphonso | An extraordinary USP Congress |
-| Ludwig van Kroos | The 1949 election |
+| Edmund Kasar | The 1949 election |
 
 - Each shows its box on hover, with the owner's summary as **plain text**, and its whole matched text is dotted: **`Soll Dam`** as one word (but `Soll` alone elsewhere), **`Bludish Freedom Party`** as one (but `Bludish` alone elsewhere), **`Artor S. Wisci`** (the full stop inside it is dotted, the comma after it isn't), **`Valgos Empire`**, **`Merkopan`** (but not the word `continent` after it), **`Arcasian`**, and **`General Luderin`** and **`General Rikard`** where the text still has `General`. `General Kruger` isn't dotted.
 - The four party forms (`USP`, `United Sordland Party`, `PFJP`, `People’s Freedom and Justice Party`) are dotted in the party's colour, go a lighter shade on hover, and are never green or gold. Every other keyword is green with a gold hover.

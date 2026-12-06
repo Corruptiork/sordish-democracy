@@ -179,7 +179,7 @@ window.PROLOGUE_SCENES = {
     ],
     image: null,
     choices: [
-      { text: "The Bludish people must be uplifted.", change: { bear_trap_tolerance: 1, wpb_relations: 5, bludish_voters_independents: 5, international_relations: 1 }, goTo: 'internship', fade: true }
+      { text: "The Bludish people must be uplifted.", change: { bear_trap_tolerance: 1, wpb_relations: 5, international_relations: 1 }, goTo: 'internship', fade: true }
     ]
   },
 
@@ -366,7 +366,7 @@ window.PROLOGUE_SCENES = {
     ],
     image: null,
     choices: [
-      { text: "Explode at the Government’s act of tyranny.", change: { wpb_relations: 5, bludish_voters_independents: 5, usp_relations: -10 }, goTo: 'election_1945', fade: true },
+      { text: "Explode at the Government’s act of tyranny.", change: { wpb_relations: 5, usp_relations: -10 }, goTo: 'election_1945', fade: true },
       { text: "Remain silent", change: { wpb_relations: -10 }, goTo: 'election_1945', fade: true }
     ]
   },
@@ -439,7 +439,7 @@ window.PROLOGUE_SCENES = {
     title: "The 1949 election",
     text: [
       "With the upcoming 1949 elections, the PFJP would be required to unite behind a single candidate to ensure victory against Vice President Alphonso and the USP. Despite having their own scandals, Alphonso’s fresh face and liberal promises have attracted many from our voter base towards the USP. We cannot allow the USP to scrape another term from a last minute direction.",
-      "Despite the universal agreement to run Ludwig van Kroos from the Liberal faction as the Presidential candidate, word of his affair with his secretary had been revealed to the rest of the party. Given the potential of winning the presidency, it was decided any sex scandal in the news was simply not worth it, and during the PFJP congress, he was removed as the chairman effective immediately.",
+      "Despite the universal agreement to run Edmund Kasar from the Liberal faction as the Presidential candidate, word of his affair with his secretary had been revealed to the rest of the party. Given the potential of winning the presidency, it was decided any sex scandal in the news was simply not worth it, and during the PFJP congress, he was removed as the chairman effective immediately.",
       // "(If Richter)"
       { if: 'spirit_richter', text: "Despite this setback for the Liberal faction, it was still by far the largest faction in the party. With the obscureness of the communists, having been neglected by all other factions, it was unlikely both the Social Democrats and Communists would unite under a single candidate. This would be proven correct as you submitted your bid for the party leadership. Despite the resulting deadlock in the first round of voting, the inability of the opposing factions to unite behind Manoly Suheil allowed for your ascension to the Chairmanship of the PFJP." },
       // "(If Suheil)"

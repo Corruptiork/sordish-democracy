@@ -202,7 +202,7 @@ The eight shadows make a solid outline around the letters in every browser (a wh
 | Heading `Status` | | |
 | The date | `November 1949` | `Q.month` and `Q.year`: the month's English name, then the year (the base game's `month` qdisplay) |
 | Party funds | `Party funds: 2` | `Q.party_funds` (the owner: "basically party resources"; the base game's `resources`). **It is the only money display** (the status bar's wallet number is gone) |
-| `PFJP position:` | `PFJP position: Majority Government` | `Q.pfjp_position` through the table below. `PFJP` coloured |
+| `PFJP position:` | `PFJP position: Minority Government` | `Q.pfjp_position` through the table below. `PFJP` coloured |
 | Internal dissent | `Internal dissent: PLACEHOLDER TEXT` | A constant for now (DSD shows a coloured word such as "low"; the owner will say how) |
 | Heading `Government` | | |
 | President | `President: Frens Richter (PFJP)` | `Q.president`. **The name in the party's colour, the brackets plain and the abbreviation bold and coloured** (the owner: "do the colour thing DSD does") |
@@ -237,24 +237,24 @@ So it is **a list from top to bottom, one line per party, and a party's three fa
 
 ```
         GNA composition        (a small centred title, Round 21)
-NFP: 1.2% (3 seats)
-USP: 44.4% (111 seats)
-PFJP: 50.4% (126 seats)
-WPB: 1.6% (4 seats)
-IND: 2.4% (6 seats)
+NFP: 0.8% (2 seats)
+USP: 46.4% (116 seats)
+PFJP: 49.6% (124 seats)
+WPB: 0.0% (0 seats)
+IND: 3.2% (8 seats)
 ```
 
 After clicking `USP` (the other parties stay as they were):
 
 ```
-NFP: 1.2% (3 seats)
-USP: 44.4% (111 seats)
-    Left: 14.8% (37 seats)
-    Centre: 14.8% (37 seats)
-    Right: 14.8% (37 seats)
-PFJP: 50.4% (126 seats)
-WPB: 1.6% (4 seats)
-IND: 2.4% (6 seats)
+NFP: 0.8% (2 seats)
+USP: 46.4% (116 seats)
+    Left: 15.6% (39 seats)
+    Centre: 15.6% (39 seats)
+    Right: 15.2% (38 seats)
+PFJP: 49.6% (124 seats)
+WPB: 0.0% (0 seats)
+IND: 3.2% (8 seats)
 ```
 
 - **Which parties:** those in `Q.parties` (the formed ones). At the start: NFP, USP, PFJP, WPB, IND. Every other party is in the "not formed" dropbox (below).
@@ -265,7 +265,7 @@ IND: 2.4% (6 seats)
 - **No dropbox for this** (the owner): not a `<details>`, no arrow and no label. The abbreviation is the only control. The "not formed" dropbox at the end of the GNA list is a different thing and stays.
 - **The three faction lines under an open party** (indented about `1.2rem`, no bold, no party colour; the panel's green): `Left`, `Centre`, `Right`, **always in that order, top to bottom** (it is a vertical list, so nothing is mirrored), each `Label: x.x% (n seats)` with the % again **of the whole GNA** (not of the party), so the three always add up to the party's line. When they open from a click they fade and slide in as the dropbox's parties do (`0.2s`, the `panel-dropbox-in` keyframes), only on the click and not on a redraw.
   - **IND has no factions** (an independent has no faction: the owner confirmed "no factions at all"). **IND is not a button, and pressing it does nothing:** no click handler, no pointer cursor, no hover effect, no change to `Q` and nothing in the console (the owner, Round 18: "pressing IND when it comes to seat composition should do a whole load of nothing"). The same goes for a faction line and for a party's percentage: only the abbreviation is a control.
-  - **The split is a placeholder** (the owner: "for now it is a placeholder, so just make it left, centre, right"): the party's seats split into three, **the biggest group first**: `base = Math.floor(seats / 3)`, `extra = seats % 3`; `left = base + (extra > 0 ? 1 : 0)`, `centre = base + (extra > 1 ? 1 : 0)`, `right = base` (`// PLACEHOLDER`). So 126 → 42 / 42 / 42, 111 → 37 / 37 / 37, 4 → 2 / 1 / 1, 3 → 1 / 1 / 1.
+  - **The split is a placeholder** (the owner: "for now it is a placeholder, so just make it left, centre, right"): the party's seats split into three, **the biggest group first**: `base = Math.floor(seats / 3)`, `extra = seats % 3`; `left = base + (extra > 0 ? 1 : 0)`, `centre = base + (extra > 1 ? 1 : 0)`, `right = base` (`// PLACEHOLDER`). So 126 → 42 / 42 / 42, 124 → 42 / 41 / 41, 116 → 39 / 39 / 38, 4 → 2 / 1 / 1, 2 → 1 / 1 / 0.
   - If `Q.gna_factions[party]` exists (`{ left, centre, right }`, **in seats**, later) use that instead; it doesn't exist yet.
 - Spacing: a little room above each party (about `0.45em`) and the faction lines close together, so a party and its open factions read as one block.
 - **`GNA composition` is a small centred title** above the list (Round 21, below); it isn't a plain `Label:` line any more and it has no colon.
@@ -424,7 +424,8 @@ gna_open: [],                     // party ids whose Left / Centre / Right lines
 // What the panel shows.
 party_funds: 2,                    // PLACEHOLDER: the base game's starting resources (the owner: "party resources")
 pfjp_position: 'majority_government',   // or minority_government, toleration, opposition (set by the 1949 result, Round 30)
-toleration_partner: null,   // 'ind' or 'wpb' after the 1949 minority (Round 30)
+government_talks: null,   // the 1949 talks: null, 'start', 'usp', 'nfp', 'querfront' or 'ind' (Round 34; replaced toleration_partner)
+usp_talks_tried: 0,       // 1 once the USP has been approached: never offered again
 president: null,                   // { name, party }, filled by panel.start() when the game begins
 speaker: null,                     // the same, for the leader the player didn't choose
 banned_parties: ['bfp'],           // parties that can't form (shown as "banned" in the dropboxes)
@@ -460,9 +461,9 @@ The owner: "Legit just copy this but keep the colour and UI that we have right n
 Based on base game: `source/scenes/status.scene.dry` (`@polls`), laid out like the owner's picture of DSD's Polls tab. `drawPolls()` in `js/panel.js`, top to bottom:
 
 1. Big heading `Projected election results`, then `If the election were to be held now without bias:`, centred (`.panel-centred`, Round 29).
-2. One line per **formed** party, `PFJP: 34.0%` (abbreviation bold, in its colour; the number is `Q[p + '_vote_pct']`), in `pollOrder()`: the left of politics to the right with the PFJP first and IND last. In 1949: PFJP, WPB, USP, NFP, IND. A party that forms later takes its place by itself (CPS between WPB and USP).
+2. One line per **formed** party, `PFJP: 32.3%` (abbreviation bold, in its colour; the number is `Q[p + '_vote_pct']`), in `pollOrder()`: the left of politics to the right with the PFJP first and IND last. In 1949: PFJP, WPB, USP, NFP, IND. A party that forms later takes its place by itself (CPS between WPB and USP).
 3. `Support for the Republic: 33.0%` (`Republic` bold in the USP's colour, Round 29), `Support for Reform: 33.0%` (`Reform` bold in the PFJP's colour), `Support for Nationalism: 33.0%` (`Nationalism` bold in the NFP's colour), as the picture colours them.
-4. Small title (`h4.panel-subheading`) `Detailed results for each demographic`, then one paragraph per demographic in `Q.classes` order (Rural, Blue Collar, White Collar, Business Owners, Retired, Bluds): `Rural: PFJP: 17.0%, WPB: 1.0%, …` (the real support grid, `Q[group + '_' + party + '_normalised']`), party names coloured but not bold (rule 12, though the picture has them plain).
+4. Small title (`h4.panel-subheading`) `Detailed results for each demographic`, then one paragraph per demographic in `Q.classes` order (Rural, Blue Collar, White Collar, Business Owners, Retired, Bluds): `Rural: PFJP: 15.1%, WPB: 1.0%, USP: 42.1%, NFP: 18.3%, IND: 23.5%` (Round 32's grid) (the real support grid, `Q[group + '_' + party + '_normalised']`), party names coloured but not bold (rule 12, though the picture has them plain).
 
 Every number is beige (rule 14) with one decimal place (the owner, Round 29: "XX.X%"). **Round 29:** `drawPolls()` starts with `runElectionAlgorithm()`, as the base game's `@polls` does, so the party and demographic figures are the elections' own (projected results without bias). Only the three support lines are still PLACEHOLDERS: `support_republic`, `support_reform`, `support_nationalism`, all 33. No pop-up words.
 
@@ -470,9 +471,9 @@ Every number is beige (rule 14) with one decimal place (the owner, Round 29: "XX
 
 The owner: "this is basically where I will keep all of the information I can readily see". `drawDebug()` in `js/panel.js`; the lines live in lists (`DEBUG_HIDDEN`, `DEBUG_PROLOGUE`, `DEBUG_GAME`), so a new value is one more entry. `Label: value` lines, value beige, party names coloured, no pop-up words.
 
-- **`Hidden values`:** Bludish voters from Independents (`Independents` coloured IND's grey since Round 30; `+10%`, `0%` when 0); Communist faction tolerance; `CPS` relations when formed; `USP` relations from the prologue; `WPB` relations from the prologue (it replaced Bludish opinion); Leader’s popular opinion; Leader’s faction and party negotiations; Leader’s economics; Leader’s international relations; Liberal faction dissent; Social Democrat faction dissent; Operation Bear Trap tolerance.
+- **`Hidden values`:** (Round 32 removed the Bludish voters from Independents line) Communist faction tolerance; `CPS` relations when formed; `USP` relations from the prologue; `WPB` relations from the prologue (it replaced Bludish opinion); Leader’s popular opinion; Leader’s faction and party negotiations; Leader’s economics; Leader’s international relations; Liberal faction dissent; Social Democrat faction dissent; Operation Bear Trap tolerance.
 - **`Prologue picks`:** Leader (Richter / Suheil / None); Degree (Law / Business / History / None); Human rights group (Yes / No); Communist Faction (Cooperated / Ignored / None); Denis Stahler picks; Prologue skipped (Yes / No).
-- **`Game`:** Months since the start (`Q.time`); Elections held (`Q.n_elections`); Toleration agreement (Round 30: `None`, `Independents` or `WPB`, coloured, from `Q.toleration_partner`). A line's label may be a list of pieces with `[party id, words]` coloured, and `show()` may return a node.
+- **`Game`:** Months since the start (`Q.time`); Elections held (`Q.n_elections`); USP talks tried (Round 34, replacing Round 30's Toleration agreement: `Yes` or `No` from `Q.usp_talks_tried`, `USP` coloured). A line's label may be a list of pieces with `[party id, words]` coloured, and `show()` may return a node.
 - Round 29 removed the `Support grid` heading: the Polls tab's demographics show those numbers now.
 
 **Anyone who plays the published game can see this tab.**

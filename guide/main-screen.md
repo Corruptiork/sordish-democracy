@@ -30,7 +30,11 @@ Top to bottom in the parchment box: `h1` the month and year; `Domestic news` and
 
 ## Pages
 
-`legislative`, `executive` and `advisor`: `h1` the name, `PLACEHOLDER TEXT`, `Back to main`. Round 30's "The battle has only just begun." goes to `main` (it replaced `after_election`). `game.redraw()` redraws the current screen from the console; `game.goTo(screen)` opens one from outside the box.
+`legislative`, `executive` and `advisor`: `h1` the name, `PLACEHOLDER TEXT`, `Back to main`. The 1949 event ends with "This option will not exist in the future.", which goes to `main` (Round 34; it replaced Round 30's "The battle has only just begun."). `game.redraw()` redraws the current screen from the console; `game.goTo(screen)` opens one from outside the box.
+
+## The notice (temporary, Round 34)
+
+The owner's words lie across the whole window on every screen the main screen owns (`main`, `legislative`, `executive`, `card`, `advisor`): "This UI sucks; I know. I’m going to fix this after polishing and determining things." `#ui-notice` inside `#game-screen` (not a `.text-area`), starting `hidden`; `drawScreen()` sets `hidden` from `window.mainScreen.owns(Q.game_screen)` before its early return, and `showBlack()` hides it. Fixed, centred, `90vw` wide, tilted `-12deg`, bold `clamp(1.8rem, 4vw, 4rem)`, dark red with a thin light outline, `opacity: 0.7` (all PLACEHOLDER); `z-index: 3` inside `#game-screen`, so above the box, the panel, the bar and the portrait and under the top menu, the overlays and the pop-up boxes; `pointer-events: none` and `user-select: none`. Marked TEMPORARY in `index.html`, `css/game.css` and `js/game.js`: the owner will remove it.
 
 ## The advisor box (`#leader-portrait`)
 

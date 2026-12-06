@@ -15,32 +15,32 @@ The game begins with an **immediate election to the GNA in November 1949**, stra
 
 **The hemicycle's order** (Round 14, the owner's): from the left end of the arc to the right, **NFP, USP, PFJP, CPS, WPB, IND**. It is its own list, `Q.parliament_order = ['nfp', 'usp', 'pfjp', 'cps', 'wpb', 'ind']`, and `drawHemicycle` uses it, keeping only the parties that are in `Q.parties` (CPS isn't yet, so 1949 draws NFP, USP, PFJP, WPB, IND) and appending any party of `Q.parties` that the list forgot. **The table's rows are not part of it**: they stay in `Q.parties` order (PFJP first), until the owner says otherwise. The player's party (PFJP) is **outlined** in the hemicycle (each of its seats has a black ring) and in the table (its colour box), as in the owner's picture of the base game's results (`guide/game-screen.md`, "The results table's layout"). **Round 17 extends the list to the owner's eleven parties**, still left to right on the screen: `['nsdaaap', 'nfp', 'usp', 'zvp', 'slp', 'pfjp', 'swfp', 'cps', 'bfp', 'wpb', 'ind']` (`guide/side-panel.md`). The hemicycle keeps only the parties in `Q.parties`, so it looks the same, and the side panel's GNA composition row uses the same list.
 
-**Groups** (the base game's `Q.classes`; the owner calls them demographics). Each has a size stored in `Q`, as `Q.workers = 48` is in the base game. They add up to 99, and that's fine: the formula divides by the total.
+**Groups** (the base game's `Q.classes`; the owner calls them demographics). Each has a size stored in `Q`, as `Q.workers = 48` is in the base game. They add up to 100 (Blue Collar was 33 until Round 32); the formula divides by the total anyway.
 
 | id (`Q.classes`) | Name | Size (`Q[id]`) |
 |---|---|---|
 | `rural` | Rural | 21 |
-| `blue_collar` | Blue Collar | 33 |
+| `blue_collar` | Blue Collar | 34 |
 | `white_collar` | White Collar | 16 |
 | `business_owners` | Business Owners | 6 |
 | `retired` | Retired | 14 |
 | `bluds` | Bluds | 9 |
 
-**The support grid**, `Q[group + '_' + party]` (so `Q.rural_nfp = 18`). Each group adds up to 100, and weighted by the sizes above the grid gives exactly NFP 9%, USP 30%, PFJP 34%, WPB 6% and IND 21%.
+**The support grid**, `Q[group + '_' + party]` (so `Q.rural_nfp = 18.3`; one decimal place since Round 32, the owner: "you can go to one decimal place"). Each group adds up to 100, and weighted by the sizes above the grid gives NFP 9.2%, USP 30.2%, PFJP 32.3%, WPB 5.8% and IND 22.5%.
 
 | Party | `rural` | `blue_collar` | `white_collar` | `business_owners` | `retired` | `bluds` |
 |---|---|---|---|---|---|---|
-| `nfp` | 18 | 7 | 5 | 1 | 14 | 0 |
-| `usp` | 42 | 27 | 29 | 18 | 44 | 1 |
-| `pfjp` | 17 | 44 | 45 | 59 | 21 | 21 |
-| `wpb` | 1 | 1 | 0 | 0 | 0 | 60 |
-| `ind` | 22 | 21 | 21 | 22 | 21 | 18 |
+| `nfp` | 18.3 | 7.4 | 5 | 1.1 | 14.1 | 0 |
+| `usp` | 42.1 | 27.4 | 29.2 | 18 | 44.3 | 1.1 |
+| `pfjp` | 15.1 | 42.1 | 43.3 | 57.5 | 19.1 | 19.6 |
+| `wpb` | 1 | 0.6 | 0 | 0 | 0 | 59.8 |
+| `ind` | 23.5 | 22.5 | 22.5 | 23.4 | 22.5 | 19.5 |
 
 **Seats**
 - `Q.seats_total = 250`, `Q.electoral_threshold = 10` (% of the vote) and the **D'Hondt** method.
-- Independents (`ind`) **bypass the threshold**, but in the seat allocation their vote counts as **a tenth** of what they got: `Q.ind_seat_weight = 0.1` (21% counts as 2.1).
+- Independents (`ind`) **bypass the threshold**, but in the seat allocation their vote counts as **a tenth** of what they got: `Q.ind_seat_weight = 0.1` (22.5% counts as 2.25).
 - **Every election is the projected results plus bias** (the owner, Round 29: "it's based off the projected results plus bias"), **except 1949, which has no bias**. The owner hasn't said what bias is yet, so there is no code for it.
-- **1949 is no longer entirely scripted (Round 29).** The vote shares are the projected results (the grid, with the prologue's Bludish voters moved from IND to the PFJP first, and no bias). NFP and WPB are under the threshold but keep the owner's seats, `Q.fixed_seats_1949 = { nfp: 3, wpb: 4 }`. The other 243 seats follow the rules above. **The PFJP is no longer topped up to 126** (the owner removed it after Round 29): its seats are whatever D'Hondt gives, so with neither Bludish choice it gets 125, one short of a majority.
+- **1949 is no longer entirely scripted (Round 29).** The vote shares are the projected results (the grid, with no bias; Round 32 removed the prologue's Bludish voters, so no prologue pick changes them). The NFP is under the threshold but keeps the owner's two seats, `Q.fixed_seats_1949 = { nfp: 2 }`; **the WPB no longer gets scripted seats** (Round 32), so at 5.8% it gets none. The other 248 seats follow the rules above. **The PFJP is not topped up to 126** (the owner removed it after Round 29): its seats are whatever D'Hondt gives, 124, so 1949 always ends in a minority.
 
 ## The code to write
 
@@ -51,10 +51,10 @@ All of it goes in a new `js/election.js` (loaded after `js/state.js`). Everythin
 A port of `source/scenes/election_algorithm.scene.dry`. **Copy it almost exactly:**
 1. For each group, any negative support becomes 0, then the group's support is scaled to total 100 (`Q[group + '_' + party + '_normalised']`, and the rounded `..._display`).
 2. Each party's support is the sum over groups of (group size × the normalised support): `Q[party + '_support']`.
-3. Divide by the total: `Q[party + '_normalised']` (0 to 1), `Q[party + '_votes_dec']` (1 decimal), `Q[party + '_votes']` (whole %) and `Q[party + '_votes_disp']`. `Q.use_decimals` is `false`.
+3. Divide by the total: `Q[party + '_normalised']` (0 to 1), `Q[party + '_votes_dec']` (1 decimal), `Q[party + '_votes']` and `Q[party + '_votes_disp']`. **`Q.use_decimals` is `true`** (Round 32), so `_votes` keeps one decimal instead of a whole % (9.6% is not 10% for the threshold).
 4. Leave out the base game's `Q.old_demographics` branch (it isn't used).
 
-With the grid above it must give `nfp_votes 9`, `usp_votes 30`, `pfjp_votes 34`, `wpb_votes 6`, `ind_votes 21`.
+With the grid above it must give `nfp_votes 9.2`, `usp_votes 30.2`, `pfjp_votes 32.3`, `wpb_votes 5.8`, `ind_votes 22.5`.
 
 ### `allocateSeats(seats)`: seats from votes (ours; the base game's seats are just the vote share × 5)
 
@@ -74,7 +74,9 @@ A port of the bookkeeping in `@post_election_1928` (`source/scenes/events/electi
 
 ### `runElection1949()`
 
-`applyBludishVoters()` (the prologue's "Bludish Voters from Independents" move that many points of the Bluds from IND to the PFJP, once only; since Round 29 it runs **before** the vote, so 1949 counts them), then `runElectionAlgorithm()`, then `finishElection(seats1949())`. `seats1949()` gives NFP and WPB their fixed seats, runs `allocateSeats(243)` for the rest, with no top-up for the PFJP. A later election is `runElectionAlgorithm()` then `finishElection(allocateSeats(Q.seats_total))`.
+`runElectionAlgorithm()`, then `finishElection(seats1949())` (Round 32 removed `applyBludishVoters()`). `seats1949()` gives the NFP its fixed 2 seats and runs `allocateSeats(248)` for the rest, with no top-up for the PFJP; the WPB (under 10%) gets none.
+
+**The hemicycle leaves out parties with no seats** (Round 32): `js/lib/d3-parliament.js` would give a party with 0 seats one seat anyway, so `drawHemicycle` filters them out of its data (the library is not edited). The results table still has their rows. A later election is `runElectionAlgorithm()` then `finishElection(allocateSeats(Q.seats_total))`.
 
 ## The pages around the vote (the owner chose Dynamic Social Democracy's format)
 
@@ -118,49 +120,35 @@ last_results: null,   // the election just held; set by finishElection
 
 **What the 1949 table must show:**
 
-With neither Bludish choice (no PFJP top-up since the owner's change after Round 29):
+The same whatever the prologue picks were (Round 32):
 
 | Party | Vote share | % Change | GNA Seats | % Change |
 |---|---|---|---|---|
-| PFJP | 34.0% | ▼ 3.0 | 125 | ▲ 2.4 |
-| USP | 30.0% | ▼ 9.0 | 111 | ▼ 5.6 |
-| NFP | 9.0% | ▲ 3.0 | 3 | ▲ 1.2 |
-| WPB | 6.0% | ▲ 6.0 | 4 | ▲ 1.6 |
-| IND | 21.0% | ▲ 2.0 | 7 | ▲ 0.4 |
+| PFJP | 32.3% | ▼ 4.7 | 124 | ▲ 2.0 |
+| USP | 30.2% | ▼ 8.8 | 116 | ▼ 3.6 |
+| NFP | 9.2% | ▲ 3.2 | 2 | = 0.8 |
+| WPB | 5.8% | ▲ 5.8 | 0 | = 0.0 |
+| IND | 22.5% | ▲ 3.5 | 8 | = 0.8 |
 
-By the prologue's Bludish choices (Round 29):
+## After the 1949 results (Round 34)
 
-| Bludish choices | Vote share: PFJP, USP, NFP, WPB, IND | Seats: PFJP, USP, NFP, WPB, IND |
-|---|---|---|
-| Neither | 34.0, 30.0, 9.0, 6.0, 21.0 | 125, 111, 3, 4, 7 |
-| One | 34.5, 30.0, 9.0, 6.0, 20.5 | 126, 110, 3, 4, 7 |
-| Both | 34.9, 30.0, 9.0, 6.0, 20.1 | 127, 109, 3, 4, 7 |
+The PFJP always gets 124 seats since Round 32, so 1949 always ends in a minority. `holdElection()` in `js/game.js` sets `Q.pfjp_position` to `'majority_government'` at 126 or more, else `'minority_government'`. Round 33 removed the majority choice; Round 34 replaced Round 30's minority choice and its pages (`minority`, `toleration_ind`, `toleration_wpb`) with the owner's talks. **All the text, the choices and which choices show when are in `guide/tasks/round-34.md`.**
 
-## After the 1949 results (Round 30)
+- **Everything stays on the results page** (`Q.game_screen = 'election_results'`): the heading, the first paragraph, the table and the hemicycle never go away. The talks are drawn under them into `div.government-talks` by `drawTalks()`, from `Q` alone, so `game.redraw()` shows the same thing.
+- **The state:** `Q.government_talks` (`null`, `'start'`, `'usp'`, `'nfp'`, `'querfront'` or `'ind'`) and `Q.usp_talks_tried` (1 once the USP has been approached).
+- **The flow:** `PFJP Minority Government` (small print, `PFJP` coloured, no percentage) → the opening text (the Stahler paragraph only if `Q.faction_cooperated`; `{leader}` from `Q.spirit_suheil`) and three choices → each pick shows its response after the opening text, replacing any earlier one, then that response's choices. `This option will not exist in the future.` ends the event: `goTo('main')`.
+- **The owner's overriding rule:** once the USP has been approached it is never offered again. One filter on `Q.usp_talks_tried` in `talkChoices()`.
+- **A pick** changes `Q` and redraws only the talks (`redrawTalks()`): the pop-up box hides, the hemicycle doesn't replay and the page doesn't move, except that a replaced response starting above the visible area (or under the top menu) is scrolled to just below the top menu.
+- Choices are drawn with `drawChoices()` (small print as `div.subtitle`, party colours, the 400 ms `PICK_PAUSE_MS` pause). Keys 1, 2 and 3 pick the first three choices on any screen. Paragraphs are `p.text-area`.
+- "Queerfront" (the choice) and "Querfront" (its response) are both the owner's spellings: don't correct either.
 
-The PFJP gets 125, 126 or 127 seats (no minimum: the owner removed the old guarantee of 126). `holdElection()` in `js/game.js` sets `Q.pfjp_position` to `'majority_government'` at 126 or more, else `'minority_government'`. One choice sits under the results table, with a title and small print (`div.subtitle`, italic, `0.85em`, black, centred), based on base game `@post_election_1928`'s coalition choices. `xx.x` is the PFJP's share of the 250 seats (50.0, 50.4 or 50.8); `PFJP` in the title is coloured.
-
-| PFJP seats | Title | Small print | `Q.game_screen` |
-|---|---|---|---|
-| under 126 | `PFJP Minority (xx.x%)` | Despite our best efforts, we came short by one seat. | `minority` |
-| 126 or more | `PFJP Majority alone (xx.x%)` | We have been given the mandate to reform Sordland. | `majority_alone` |
-
-The pages (`PAGES` in `js/game.js`) keep the box and its heading `The 1949 Election`, with no results table and no first paragraph. Paragraphs are `p.text-area`. Keys 1 and 2 pick the first and second choice on any screen; a pick only counts on the screen it was drawn for and not within 400 ms of the last (`PICK_PAUSE_MS`, PLACEHOLDER), so a double press can't skip a page. Picking hides the pop-up box, redraws and scrolls to the top.
-
-| Screen | Text | Choices → screen |
-|---|---|---|
-| `minority` | PLACEHOLDER TEXT | Secure a toleration agreement with the various *Independents*. → `Q.toleration_partner = 'ind'`, `toleration_ind`; Secure a toleration agreement with the *Worker’s Party of Bludia*. → `'wpb'`, `toleration_wpb` |
-| `toleration_ind`, `toleration_wpb` | PLACEHOLDER TEXT | The battle has only just begun. → `after_election` |
-| `majority_alone` | the owner's five paragraphs (`majorityText()`): `{margin}` is `1 seat` or `2 seats`, `{leader}` Frens Richter or Manoly Suheil, and the communist faction part only if `Q.faction_cooperated` | The battle has only just begun. → `after_election` |
-| `after_election` | PLACEHOLDER TEXT | none (no turns yet) |
-
-The Stahler passage has `PLACEHOLDER TEXT` where the owner's "one other obscure NPC" will be named.
+The owner's old majority text stays recorded in `guide/tasks/round-30.md`.
 
 ## How the base game does elections (the rest, for later rounds)
 
 **The data** (set at game start in `root.scene.dry` → `@start`): `Q.classes`, `Q.parties`, the grid `Q[group + '_' + party]` (it doesn't need to total 100; it's normalised), the legislature shares `Q[party + '_r']` and the previous ones `Q['old_' + party + '_r']`, the timing (`next_election_year`, `next_election_month`, `next_election_time`, `in_election`, `n_elections`), and the history (`Q.election_records`, plus `Q.party_support_records`, a monthly poll snapshot added in `post_event.scene.dry`).
 
-**Campaigning changes the grid** directly, e.g. `workers_spd += 5*(1-dissent)`. Results come from the formula and are never scripted (except the owner's 1949 seats for NFP and WPB).
+**Campaigning changes the grid** directly, e.g. `workers_spd += 5*(1-dissent)`. Results come from the formula and are never scripted (except the owner's two 1949 seats for the NFP).
 
 **Polls use the same formula:** the Polls tab (`status.scene.dry` → `@polls`) and the Library's public opinion page.
 
