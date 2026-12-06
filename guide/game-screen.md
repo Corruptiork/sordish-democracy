@@ -113,6 +113,12 @@ The second circle in the picture: the player's leader. The owner named the pictu
 - `window.game.hide(done)` (New Game) hides all of it, and `window.game.begin()` shows it. `hud.update()` runs every time the screen is drawn.
 - Save stays greyed. Nothing here is saved except what's in `Q`.
 
+## Spacing, dividers and the fade-in (Round 35)
+
+- **Spacing:** the box's paragraphs have `margin-bottom: 1.8em` (`p.main-instruction` keeps its own); the prologue's `.prologue-text p` have `2.2em` (the last none). The side panel's spacing is unchanged. All PLACEHOLDER.
+- **Dividers:** a `1px` line, `color-mix(in srgb, var(--game-box-text-colour) 50%, transparent)`. `.government-talks` has it as its `border-top` with `margin-top: 2em` and `padding-top: 2em` (under the 1949 results, before and after the first pick). `drawTalks()` adds `hr.talk-rule` (`margin: 2em 0`) just before a negotiation response; no response, no line.
+- **New text fades in** (rule 17, `js/fade.js`): `window.fadeIn(elements)` adds `.fade-in` (`new-text-fade var(--new-text-fade)`, `--new-text-fade: 1.5s`, the owner's since Round 36, opacity only, ending at the element's own opacity) and removes it when its animation ends. What fades: after `May we do our best...`, the results heading, table and talks (not the hemicycle or the text above); after `PFJP Minority Government`, everything in the talks; after a later talks pick, the divider before the response and everything after it; a new main-screen page (`card`, `advisor`, `legislative`, `executive`, `main`), everything inside the box; a drawn card, only that card; a new prologue scene from a choice (`enterScene(id, true)`), the paragraphs and choices, plus the header if its year, date or title changed. Never on the first appearance of the prologue or the election event, `game.redraw()`, loading, Options, tab switches, pop-up boxes or the notice. No glow, no new Option.
+
 ## Options (tell the owner: they asked to be reminded)
 
 | Setting | Effect on the game screen |

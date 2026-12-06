@@ -906,7 +906,7 @@ body.in-prologue.prologue-skip-leaving #header-links {
 }
 /* A blank line's gap between paragraphs. */
 .prologue-text p {
-  margin: 0 0 1.65em 0;
+  margin: 0 0 2.2em 0;          /* PLACEHOLDER (Round 35: more space) */
 }
 .prologue-text p:last-child {
   margin-bottom: 0;
@@ -1198,6 +1198,7 @@ body.in-game #content.game-box h1 {
   color: var(--game-box-text-colour);
 }
 body.in-game #content.game-box p {
+  margin-bottom: 1.8em;         /* PLACEHOLDER (Round 35: more space between paragraphs) */
   font-size: var(--game-box-text-size);
   line-height: 1.6;             /* PLACEHOLDER */
   text-align: center;
@@ -1296,6 +1297,18 @@ body.in-game #content.game-box hr.main-rule {
   margin: 1.4em 0 0.6em 0;       /* PLACEHOLDER */
   border: none;
   border-top: 1px solid var(--game-box-edge-colour);
+}
+/* The divider (Round 35): a faint line across the text column, under the
+   1949 results and before each negotiation response. */
+body.in-game #content.game-box .government-talks {
+  margin-top: 2em;               /* PLACEHOLDER */
+  padding-top: 2em;              /* PLACEHOLDER */
+  border-top: 1px solid color-mix(in srgb, var(--game-box-text-colour) 50%, transparent);
+}
+body.in-game #content.game-box hr.talk-rule {
+  margin: 2em 0;                 /* PLACEHOLDER */
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--game-box-text-colour) 50%, transparent);
 }
 body.in-game #content.game-box p.main-instruction {
   margin: 0 0 0.8em 0;
@@ -2142,7 +2155,7 @@ body.roots-collapsed #side-panel {
   outline-offset: 2px;
 }
 #side-body .panel-seats-factions.opening {
-  animation: panel-dropbox-in 0.2s ease;
+  animation: new-text-fade var(--new-text-fade) ease;   /* Round 35: the same fade as new text */
 }
 /* The "not formed" dropbox (the owner's, Round 18): closed, a slim bar with
    only an arrow; open, the semi-title "Not formed or banned" and the parties. */
@@ -2192,11 +2205,7 @@ body.roots-collapsed #side-panel {
   padding-top: 0.5em;
 }
 #side-body .panel-dropbox.opening[open] .panel-dropbox-body {
-  animation: panel-dropbox-in 0.2s ease;
-}
-@keyframes panel-dropbox-in {
-  from { opacity: 0; transform: translateY(-0.3rem); }
-  to   { opacity: 1; transform: none; }
+  animation: new-text-fade var(--new-text-fade) ease;   /* Round 35 */
 }
 #side-body .panel-dropbox-title {
   margin: 0 0 0.6em 0;
@@ -2231,3 +2240,9 @@ body.roots-collapsed #side-panel {
   -webkit-user-select: none;
 }
 #ui-notice[hidden] { display: none; }
+
+/* New text fades in (Round 35, js/fade.js): from 0% to the element's own
+   opacity (no "to"), so a greyed deck stays greyed. */
+:root { --new-text-fade: 1.5s; }   /* the owner, Round 36 */
+@keyframes new-text-fade { from { opacity: 0; } }
+.fade-in { animation: new-text-fade var(--new-text-fade) ease; }

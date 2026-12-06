@@ -268,14 +268,27 @@
   });
 
   // Moves to a scene: it becomes Q.prologue_scene and adds its timeline entry.
-  function enterScene(id) {
+  // `picked`: a choice led here (not a load or a fade), so what's new fades in.
+  function enterScene(id, picked) {
     clearTimeout(choiceTimer);
     choiceLocked = false;
     hideMessage();   // the scene changes
+    var before = window.PROLOGUE_SCENES[Q.prologue_scene] || {};
     Q.prologue_scene = id;
     addTimelineEntry(window.PROLOGUE_SCENES[id]);
     renderScene(id);
     renderTimeline();
+    if (picked) fadeInScene(before, window.PROLOGUE_SCENES[id]);
+  }
+  // New text fades in (Round 35): the paragraphs and choices, and the header
+  // only if its year, date or title changed.
+  function fadeInScene(before, scene) {
+    var panel = document.getElementById('prologue-scene');
+    var parts = [panel.querySelector('.prologue-text'), panel.querySelector('.prologue-choices')];
+    var same = (before.year || '') === (scene.year || '') &&
+      (before.date || '') === (scene.date || '') && (before.title || '') === (scene.title || '');
+    if (!same) parts.push(panel.querySelector('.prologue-header'));
+    window.fadeIn(parts);
   }
 
   // ---- Choices ----
@@ -339,7 +352,7 @@
     var plays = choice.counter ? Q[choice.counter] : 1;
     if (choice.counter && choice.videoPlays && plays > choice.videoPlays) {
       if (choice.afterPlays) {
-        enterScene(choice.afterPlays);
+        enterScene(choice.afterPlays, true);
         return;
       }
     } else if (choice.video) {
@@ -358,7 +371,7 @@
       if (choice.fade) {
         fadeToScene(choice.goTo);
       } else {
-        enterScene(choice.goTo);
+        enterScene(choice.goTo, true);
       }
       return;
     }

@@ -100,8 +100,12 @@
     visibleDecks().forEach(function(deck) {
       var b = tile(deck.name, function() {
         if (deck.draws) {
+          var slot = handSlots().indexOf(null);
           drawCard(deck);
           api.redraw();   // the new card shows; the page stays where it is
+          // Only the new card fades in (Round 35).
+          var row = content.querySelector('.hand-row');
+          if (row && slot !== -1) window.fadeIn(row.children[slot]);
         } else {
           api.goTo(deck.id);   // Legislative and Executive Actions: their own page
         }

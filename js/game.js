@@ -154,6 +154,19 @@
     drawScreen();
     contentElement().scrollTop = 0;
     screenElement().scrollTop = 0;
+    fadeInScreen(screen);
+  }
+  // What a new page fades in (Round 35): everything inside the box on the
+  // main screen's pages; after the election, only the results heading, the
+  // table and the talks (with their divider and choice). Not the hemicycle,
+  // which has its own entrance.
+  function fadeInScreen(screen) {
+    var content = contentElement();
+    if (window.mainScreen.owns(screen)) {
+      window.fadeIn(content.children);
+    } else if (screen === 'election_results') {
+      window.fadeIn(content.querySelectorAll('h2.results-heading, table.results-table, .government-talks'));
+    }
   }
 
   // ---- After the results: the 1949 talks (Round 34) ----
@@ -253,8 +266,14 @@
       return null;
     }
     addParagraphs(box, openingText());
-    var first = TALK_RESPONSES[Q.government_talks]
-      ? addParagraphs(box, TALK_RESPONSES[Q.government_talks]) : null;
+    var first = null;
+    if (TALK_RESPONSES[Q.government_talks]) {
+      // The divider before the response (Round 35). No response, no line.
+      var rule = document.createElement('hr');
+      rule.className = 'talk-rule';
+      box.appendChild(rule);
+      first = addParagraphs(box, TALK_RESPONSES[Q.government_talks]);
+    }
     drawChoices(box, talkChoices());
     return first;
   }
@@ -267,6 +286,17 @@
     var box = contentElement().querySelector('.government-talks');
     if (!box) return;
     var first = drawTalks(box);
+    // What's new fades in (Round 35): after the first pick, everything in the
+    // talks (the divider above them is already there); after a later pick, the
+    // divider before the response and all that follows it, not the opening text.
+    var rule = box.querySelector('hr.talk-rule');
+    if (!rule) {
+      window.fadeIn(box.children);
+    } else {
+      var fresh = [];
+      for (var node = rule; node; node = node.nextElementSibling) fresh.push(node);
+      window.fadeIn(fresh);
+    }
     window.hud.update();   // the side panel's Debug tab (USP talks tried)
     if (hasResponse && first) {
       var menu = document.getElementById('header-links');

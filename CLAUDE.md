@@ -71,6 +71,7 @@ js/hud.js       ← the leader's portrait on the game screen (Round 13) and the 
 js/panel.js     ← the side panel's tabs, lists and GNA composition (Round 17)
 js/glossary.js  ← the keyword list: words and their summaries (Round 8)
 js/keywords.js  ← finds keywords in areas of text (.text-area) and shows the summary box (Rounds 8 and 9)
+js/fade.js     ← fades newly appeared text in (Round 35)
 assets/         ← the assets in rule 6
 guide/          ← the detailed specs (see the index below)
 ```
@@ -134,4 +135,5 @@ When you finish a task, tick its box here (edit only that line) and stop.
 - [x] **Round 32:** `guide/tasks/round-32.md`: the prologue's +5% Bludish voters removed; the owner's new 1949 figures (PFJP 32.3%, two scripted seats for the NFP and none for the WPB, Blue Collar 34, a new support grid with one decimal place), so 1949 always ends in a minority; and the former PFJP chairman renamed Edmund Kasar. Three steps. Needs Round 31
 - [x] **Round 33:** `guide/tasks/round-33.md`: the owner removes the majority option (and its page) after the 1949 results. One step. Needs Round 32
 - [x] **Round 34:** `guide/tasks/round-34.md`: two pop-up words (Orso Hawker; National Front Party or NFP), a temporary notice across the main screen, then the owner's new 1949 event after the results (a minority government, talks with the USP, the NFP or the independents, and a closing choice back to the main screen). Two steps, then the tidy-up. Needs Round 33
-- [ ] **Round 35:** `guide/tasks/round-35.md`: quality of life: more space between paragraphs, dividers under the 1949 results and before each negotiation response, a full-length line under the Polls demographic heading, then newly appeared text fades in from 0% to 100%. Two steps, then the tidy-up. Needs Round 34
+- [x] **Round 35:** `guide/tasks/round-35.md`: quality of life: more space between paragraphs, dividers under the 1949 results and before each negotiation response, a full-length line under the Polls demographic heading, then newly appeared text fades in from 0% to 100%. Two steps, then the tidy-up. Needs Round 34
+- [x] **Round 36:** `guide/tasks/round-36.md`: the owner's change: the new-text fade takes 1.5 seconds instead of 1.2. One step, then the tidy-up. Needs Round 35

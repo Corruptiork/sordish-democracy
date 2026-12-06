@@ -495,7 +495,7 @@
     body.appendChild(line(['Support for ', partySpan('nfp', 'Nationalism', true), ': ',
       value(percent(Q.support_nationalism))]));
 
-    body.appendChild(el('h4', 'panel-subheading', 'Detailed results for each demographic'));
+    body.appendChild(el('h4', 'panel-subheading panel-rule-full', 'Detailed results for each demographic'));   // a full-length line (Round 35)
     Q.classes.forEach(function(c) {
       var parts = [(DEMOGRAPHICS[c] || PLACEHOLDER) + ': '];
       pollOrder().forEach(function(p, i) {

@@ -317,3 +317,12 @@ Steps 1 to 4. Look at `Q` by typing `Q` in the browser console. Round 14 replace
 - [ ] **Pop-up words:** `Orso Hawker` and `NFP` have boxes in the new text, never in a choice, and the results table's `NFP:` has none. With **Hover words** off they look like ordinary words (NFP keeps its colour).
 - [ ] **Debug tab:** `USP talks tried` turns to `Yes`, and is `No` again after New Game.
 - [ ] `JSON.stringify(Q)` works; `js/` has no `toleration_partner`, `toleration_ind`, `toleration_wpb` or `battle has only`; no console errors.
+
+## Round 35: spacing, dividers, the Polls line and the fade-in
+
+- [ ] **1949 results:** one faint line under the table, a clear gap before the choice and, once picked, before the first paragraph. USP, NFP or independents adds one line before the response; picking again leaves one, not two.
+- [ ] **Prologue:** paragraphs further apart; long scenes still scroll. Main screen and card pages look right at 1440 × 900 and 1280 × 800.
+- [ ] **Polls tab:** the line under `Detailed results for each demographic` spans the panel; `Not formed or banned`'s stays short.
+- [ ] **Fade-in:** each new thing fades in once (results rows, talks, responses, new pages, a drawn card, new prologue scenes); after USP then NFP only the line, the NFP response and its choices fade; the opening text never flickers.
+- [ ] Keys 1, 2 and 3 work like clicks, also mid-fade. Nothing in the "No fade-in" list fades. Greyed decks stay greyed, pop-up words work, no text is left see-through. The side panel's opened lines fade over about 1.5 s (Round 36).
+- [ ] No console errors.
